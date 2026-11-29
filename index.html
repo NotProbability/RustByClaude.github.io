@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rust Atlas — Search the Rust guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--panel:#e2eae8;--ink:#14231f;--mute:#4d625c;--acc:#0f766e;--code:#14231f;--codefg:#d8ece7;--line:#c5d3cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1816;--panel:#15231f;--ink:#dcebe6;--mute:#8fa8a0;--acc:#4fd1c0;--code:#091210;--line:#243833;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1816;--panel:#15231f;--ink:#dcebe6;--mute:#8fa8a0;--acc:#4fd1c0;--code:#091210;--line:#243833;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:1.5rem 1.25rem}
+nav .brand{font-weight:600;font-size:1.15rem;margin:0 0 .25rem}
+nav .sub{margin:0 0 1rem;color:var(--mute);font-size:.9rem;line-height:1.4}
+nav h3{font-size:.85rem;color:var(--mute);margin:1.1rem 0 .3rem;font-weight:600}
+nav a{display:block;padding:.3rem .6rem;margin:0 -.6rem;border-radius:4px;color:var(--ink);text-decoration:none;font-size:.95rem}
+nav a:hover,nav a.on{background:var(--bg)}
+nav a.on{color:var(--acc);font-weight:600}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav button{margin-top:1.25rem;background:none;border:1px solid var(--line);color:var(--ink);padding:.35rem .7rem;border-radius:4px;font:inherit;font-size:.85rem;cursor:pointer}
+main{padding:3rem clamp(1.25rem,5vw,4rem) 5rem;max-width:52rem}
+.page{display:none}.page.on{display:block}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:0 0 .75rem;letter-spacing:-.02em}
+h2{font-size:1.4rem;margin:2.2rem 0 .5rem}
+.lede{font-size:1.2rem;color:var(--mute);max-width:36rem}
+p,li{max-width:40rem}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;background:var(--panel);padding:.1em .35em;border-radius:3px}
+pre{position:relative;background:var(--code);color:var(--codefg);padding:1rem 1.1rem;border-radius:6px;overflow-x:auto;margin:1rem 0;border-left:3px solid var(--acc)}
+pre code{background:none;padding:0;font-size:.88rem;line-height:1.6;color:inherit}
+.k{color:#5eead4}.s{color:#f6c177}.c{color:#8fa8a0;font-style:italic}
+pre button{position:absolute;top:.4rem;right:.4rem;background:#ffffff1a;color:var(--codefg);border:0;border-radius:3px;padding:.2rem .5rem;font-size:.75rem;cursor:pointer}
+.note{background:var(--panel);border-left:3px solid var(--acc);padding:.75rem 1rem;border-radius:0 6px 6px 0;max-width:40rem;margin:1rem 0}
+table{border-collapse:collapse;margin:1rem 0;font-size:.95rem;display:block;overflow-x:auto;max-width:100%}
+th,td{text-align:left;padding:.45rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}
+.next{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line)}
+@media (max-width:760px){.wrap{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding-top:2rem}}
+:root{--rust:#b7410e;--rust-bright:#ce422b;--bg:#faf7f2;--panel:#f0e9e1;--ink:#252321;--mute:#6c625b;--acc:var(--rust);--code:#211d1a;--codefg:#fff3e8;--line:#ded3c7;--shadow:0 18px 55px rgba(79,45,24,.12)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171513;--panel:#211d1a;--ink:#f2ece5;--mute:#b8aaa0;--acc:#f07a55;--code:#100e0d;--codefg:#fff1e8;--line:#3a312b;--shadow:0 18px 55px rgba(0,0,0,.32);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171513;--panel:#211d1a;--ink:#f2ece5;--mute:#b8aaa0;--acc:#f07a55;--code:#100e0d;--codefg:#fff1e8;--line:#3a312b;--shadow:0 18px 55px rgba(0,0,0,.32);color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+html{scroll-behavior:smooth;scroll-padding-top:1.2rem}
+body{background:radial-gradient(ellipse at 50% -23rem,rgba(183,65,14,.14),transparent 48rem),var(--bg);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.site-header{max-width:1100px;margin:auto;padding:1.1rem 1.5rem;display:flex;align-items:center}
+.site-brand{display:inline-flex;align-items:center;gap:.7rem;color:var(--ink);font-weight:750;letter-spacing:-.03em;text-decoration:none}
+.rust-logo{width:2.5rem;height:2.5rem;display:block;filter:drop-shadow(0 4px 8px rgba(183,65,14,.2))}
+.search-hero{max-width:850px;margin:2.6rem auto 1.6rem;padding:0 1.5rem;text-align:center}
+.search-hero h1{margin:.5rem 0 .65rem;font-size:clamp(2.4rem,6vw,4.2rem);line-height:1.04;letter-spacing:-.06em}
+.search-hero .hero-copy{max-width:39rem;margin:0 auto;color:var(--mute);font-size:1.03rem}
+.search-form{display:flex;align-items:center;gap:.65rem;max-width:700px;margin:1.8rem auto 0;padding:.48rem;background:var(--surface,#fff);border:1px solid var(--line);border-radius:1rem;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}
+:root[data-theme="dark"] .search-form{background:var(--panel)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .search-form{background:var(--panel)}}
+.search-form:focus-within{border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 14%,transparent),var(--shadow)}
+.search-icon{flex:none;margin-left:.75rem;color:var(--mute)}
+.search-input{width:100%;min-width:0;border:0;outline:0!important;background:transparent;color:var(--ink);font:inherit;font-size:1rem;padding:.7rem .2rem}
+.search-input::placeholder{color:var(--mute);opacity:.85}
+.search-submit{flex:none;border:0;border-radius:.7rem;background:var(--rust);color:#fff;padding:.7rem 1.2rem;font-weight:700;cursor:pointer;transition:background .18s,transform .18s}
+.search-submit:hover{background:var(--rust-bright);transform:translateY(-1px)}
+.search-hint{margin:.8rem 0 0;color:var(--mute);font-size:.78rem}
+.search-chip-list{display:flex;flex-wrap:wrap;justify-content:center;gap:.55rem;margin:1rem 0 0}
+.search-chip{border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--mute);padding:.38rem .78rem;font-family:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .18s}
+.search-chip:hover{border-color:var(--acc);color:var(--acc)}
+.search-results{display:none;max-width:760px;margin:1.8rem auto 2.4rem;padding:0 1.5rem}
+.search-results.visible{display:block;animation:fade-up .2s ease-out}
+.results-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:.75rem}
+.results-head h2{margin:0;font-size:1rem}
+.results-count{color:var(--mute);font-size:.78rem}
+.results-list{display:grid;gap:.6rem}
+.result-card{display:block;padding:.9rem 1.05rem;border:1px solid var(--line);border-radius:.85rem;background:var(--bg);color:inherit;text-decoration:none;transition:transform .18s,border-color .18s,box-shadow .18s}
+.result-card:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:0 10px 24px rgba(79,45,24,.09)}
+.result-category{color:var(--acc);font-size:.69rem;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.result-title{margin:.18rem 0 .22rem;color:var(--ink);font-weight:750}
+.result-snippet{margin:0;color:var(--mute);font-size:.86rem;line-height:1.55}
+.result-snippet mark{border-radius:.18rem;background:color-mix(in srgb,var(--acc) 19%,transparent);color:var(--ink);padding:0 .08em}
+.no-results{padding:1.3rem;border:1px dashed var(--line);border-radius:.85rem;text-align:center;color:var(--mute)}
+nav{background:var(--panel);border-right-color:var(--line)}
+nav .site-brand{display:flex;gap:.65rem;align-items:center;padding:0;margin:0 0 .25rem;color:var(--ink);font-size:1.05rem;line-height:1.3}
+nav .site-brand:hover{background:none}
+nav .site-brand .rust-logo{width:2rem;height:2rem}
+nav a{transition:background .15s,color .15s}
+main{max-width:58rem}
+.page h1{letter-spacing:-.04em}
+.page h2{letter-spacing:-.02em}
+.toc{border:1px solid var(--line);border-radius:.65rem;background:var(--bg);padding:.75rem 1rem}
+.library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:1rem 0}
+.library-card{padding:.9rem 1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--panel)}
+.library-card h3{margin:.1rem 0 .35rem;font-size:1rem}
+.library-card p{margin:.3rem 0;font-size:.92rem}
+.library-card code{white-space:nowrap}
+.library-card .examples{color:var(--acc);font-weight:600}
+@keyframes fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:760px){.site-header{padding:1rem}.search-hero{margin:2rem auto 1rem;padding:0 1rem}.search-hero h1{font-size:2.65rem}.search-results{padding:0 1rem}.library-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="site-brand" href="#welcome" aria-label="Rust Atlas home">
+    <svg class="rust-logo" viewBox="0 0 64 64" role="img" aria-label="Rust logo">
+      <path fill="#B7410E" d="M27 2h10l2 7.2 5.2 2.2 6.5-3.8 7.1 7.1-3.8 6.5 2.2 5.2 7.2 2v10l-7.2 2-2.2 5.2 3.8 6.5-7.1 7.1-6.5-3.8-5.2 2.2-2 7.2H27l-2-7.2-5.2-2.2-6.5 3.8-7.1-7.1 3.8-6.5-2.2-5.2-7.2-2v-10l7.2-2 2.2-5.2-3.8-6.5 7.1-7.1 6.5 3.8 5.2-2.2z" transform="translate(2 0)"/>
+      <circle cx="32" cy="32" r="17" fill="#FAF7F2"/>
+      <text x="32" y="41" text-anchor="middle" fill="#B7410E" font-family="Arial,sans-serif" font-size="27" font-weight="800">R</text>
+    </svg>
+    <span>Rust Atlas</span>
+  </a>
+</header>
+<section class="search-hero" aria-labelledby="search-title">
+  <h1 id="search-title">Find your Rust answer.</h1>
+  <p class="hero-copy">Search both beginner-friendly lessons and the Rust Simplified reference. Find concepts, code, game and app guides, crates, and more.</p>
+  <form class="search-form" id="search-form" role="search">
+    <svg class="search-icon" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none"><circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="1.8"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input class="search-input" id="search-input" type="search" placeholder="Try “ownership”, “Bevy”, or “database crates”" autocomplete="off" aria-label="Search all Rust guide content">
+    <button class="search-submit" type="submit">Search</button>
+  </form>
+  <p class="search-hint">Searches only the guides on this page · Press <kbd>/</kbd> to focus</p>
+  <div class="search-chip-list" aria-label="Popular searches">
+    <button class="search-chip" type="button" data-query="ownership">Ownership</button>
+    <button class="search-chip" type="button" data-query="game engine">Game engines</button>
+    <button class="search-chip" type="button" data-query="web server">Web servers</button>
+    <button class="search-chip" type="button" data-query="libraries">Libraries</button>
+  </div>
+</section>
+<section class="search-results" id="search-results" aria-live="polite" aria-label="Search results">
+  <div class="results-head"><h2 id="results-title">Search results</h2><span class="results-count" id="results-count"></span></div>
+  <div class="results-list" id="results-list"></div>
+</section>
+<div class="wrap">
+<nav aria-label="Pages">
+<a class="site-brand" href="#welcome" aria-label="Rust Atlas home">
+  <svg class="rust-logo" viewBox="0 0 64 64" aria-hidden="true">
+    <path fill="#B7410E" d="M27 2h10l2 7.2 5.2 2.2 6.5-3.8 7.1 7.1-3.8 6.5 2.2 5.2 7.2 2v10l-7.2 2-2.2 5.2 3.8 6.5-7.1 7.1-6.5-3.8-5.2 2.2-2 7.2H27l-2-7.2-5.2-2.2-6.5 3.8-7.1-7.1 3.8-6.5-2.2-5.2-7.2-2v-10l7.2-2 2.2-5.2-3.8-6.5 7.1-7.1 6.5 3.8 5.2-2.2z" transform="translate(2 0)"/>
+    <circle cx="32" cy="32" r="17" fill="#FAF7F2"/><text x="32" y="41" text-anchor="middle" fill="#B7410E" font-family="Arial,sans-serif" font-size="27" font-weight="800">R</text>
+  </svg>
+  <span>Rust Atlas</span>
+</a>
+<p class="sub">No coding experience needed.</p>
+<h3>Start here</h3>
+<a href="#welcome">What is Rust?</a>
+<a href="#setup">Set up and run code</a>
+<h3>The basics</h3>
+<a href="#basics">Storing information</a>
+<a href="#logic">Decisions and repeating</a>
+<a href="#functions">Functions</a>
+<a href="#ownership">Ownership</a>
+<a href="#data">Your own data types</a>
+<h3>Build things</h3>
+<a href="#games">Making games</a>
+<a href="#game-collisions">Hitting things</a>
+<a href="#game-dodger">Build a dodging game</a>
+<a href="#game-sprites">Pictures and sound</a>
+<a href="#game-bevy">Bevy engine</a>
+<a href="#apps">Making apps</a>
+<a href="#library-guide">Library guide</a>
+<h3>Advanced</h3>
+<a href="#adv-lifetimes">Lifetimes</a>
+<a href="#adv-traits">Traits and generics</a>
+<a href="#adv-iterators">Closures and iterators</a>
+<a href="#adv-pointers">Smart pointers</a>
+<a href="#adv-concurrency">Threads and async</a>
+<a href="#adv-tools">Errors, tests, tools</a>
+<h3>Resources</h3>
+<a href="#videos">Video tutorials</a>
+<a href="#cheatsheet">Cheat sheet</a>
+<a href="#simplified">Rust Simplified reference</a>
+<button id="theme" type="button">Switch theme</button>
+</nav>
+<main>
+
+<article class="page" id="welcome">
+<h1>What is Rust?</h1>
+<p class="lede">Programming means writing instructions a computer follows. Rust is a language for writing those instructions so they run fast and donâ€™t crash in surprising ways.</p>
+<h2>What is code?</h2>
+<p>Code is text that tells a computer what to do, one step at a time, like a recipe. You write it in a file, and a program called a <strong>compiler</strong> translates it into something the computer can run. Rustâ€™s compiler is unusually helpful: when you make a mistake, it explains what went wrong and often suggests a fix.</p>
+<h2>What can you build with Rust?</h2>
+<ul>
+<li><strong>Games</strong>, from small 2D games to 3D worlds</li>
+<li><strong>Apps</strong> that run in a terminal or open their own window</li>
+<li><strong>Websites and servers</strong> that other programs talk to</li>
+<li><strong>Tools</strong> that run quickly, such as search and file utilities</li>
+</ul>
+<h2>Is it hard?</h2>
+<p>Rust has a reputation for being strict. The strictness is the point: the compiler checks your work before the program runs, so many bugs never reach anyone. Go slowly, read the error messages, and you will get there.</p>
+<p class="next"><a href="#setup">Next: set up and run your first program</a></p>
+</article>
+
+<article class="page" id="setup">
+<h1>Set up and run code</h1>
+<p class="lede">You need two things: Rust installed, and a place to type code.</p>
+<h2>1. Install Rust</h2>
+<p>Go to <code>rustup.rs</code> and follow the instructions for your computer. This installs <code>rustc</code> (the compiler) and <code>cargo</code> (the tool that creates, builds and runs projects).</p>
+<h2>2. Open a terminal</h2>
+<p>A terminal is a window where you type commands. On Windows, search for â€œPowerShellâ€. On Mac, search for â€œTerminalâ€. Check that Rust works:</p>
+<pre><code>cargo --version</code></pre>
+<h2>3. Make a project</h2>
+<pre><code>cargo new hello
+cd hello
+cargo run</code></pre>
+<p><code>cargo new</code> makes a folder called <code>hello</code>. <code>cd hello</code> moves into it. <code>cargo run</code> builds and runs the program. You should see <code>Hello, world!</code></p>
+<h2>4. Read your first program</h2>
+<p>Open <code>src/main.rs</code> in any text editor (<a href="https://code.visualstudio.com" rel="noopener">Visual Studio Code</a> with the rust-analyzer extension is a good choice).</p>
+<pre><code><span class="k">fn</span> main() {
+    println!(<span class="s">"Hello, world!"</span>);
+}</code></pre>
+<ul>
+<li><code>fn main()</code> is where every Rust program starts.</li>
+<li>The curly braces <code>{ }</code> hold the steps to run.</li>
+<li><code>println!</code> prints a line of text to the screen.</li>
+<li>The semicolon <code>;</code> ends a step, like a full stop.</li>
+</ul>
+<div class="note">Try changing the text, save the file, and run <code>cargo run</code> again.</div>
+<p class="next"><a href="#basics">Next: storing information</a></p>
+</article>
+
+<article class="page" id="basics">
+<h1>Storing information</h1>
+<p class="lede">Programs remember things in variables. A variable is a labeled box that holds a value.</p>
+<pre><code><span class="k">let</span> age = 30;
+<span class="k">let</span> name = <span class="s">"Sam"</span>;
+println!(<span class="s">"{name} is {age}"</span>);</code></pre>
+<p><code>let</code> creates a variable. The <code>{name}</code> inside the text is replaced with the variableâ€™s value.</p>
+<h2>Boxes are locked by default</h2>
+<p>In Rust you cannot change a variable after you create it, unless you add <code>mut</code> (short for mutable, meaning changeable).</p>
+<pre><code><span class="k">let mut</span> score = 0;
+score = score + 10;   <span class="c">// allowed because of mut</span></code></pre>
+<h2>Types: what kind of thing is it?</h2>
+<table>
+<tr><th>Type</th><th>Holds</th><th>Example</th></tr>
+<tr><td><code>i32</code></td><td>Whole numbers (can be negative)</td><td><code>42</code>, <code>-7</code></td></tr>
+<tr><td><code>u32</code></td><td>Whole numbers, zero or more</td><td><code>0</code>, <code>500</code></td></tr>
+<tr><td><code>f64</code></td><td>Numbers with decimals</td><td><code>3.14</code></td></tr>
+<tr><td><code>bool</code></td><td>True or false</td><td><code>true</code></td></tr>
+<tr><td><code>String</code></td><td>Text you can change</td><td><code>String::from("hi")</code></td></tr>
+<tr><td><code>Vec&lt;i32&gt;</code></td><td>A list of values</td><td><code>vec![1, 2, 3]</code></td></tr>
+</table>
+<p>Rust usually works out the type for you. When it canâ€™t, you write it after a colon: <code>let lives: u32 = 3;</code></p>
+<p class="next"><a href="#logic">Next: decisions and repeating</a></p>
+</article>
+
+<article class="page" id="logic">
+<h1>Decisions and repeating</h1>
+<h2>if: choose what happens</h2>
+<pre><code><span class="k">let</span> health = 20;
+<span class="k">if</span> health &gt; 50 {
+    println!(<span class="s">"Feeling good"</span>);
+} <span class="k">else if</span> health &gt; 0 {
+    println!(<span class="s">"Careful!"</span>);
+} <span class="k">else</span> {
+    println!(<span class="s">"Game over"</span>);
+}</code></pre>
+<p>Comparisons: <code>&gt;</code> greater, <code>&lt;</code> less, <code>==</code> equal, <code>!=</code> not equal. Use <code>&amp;&amp;</code> for â€œandâ€ and <code>||</code> for â€œorâ€.</p>
+<h2>for: repeat a set number of times</h2>
+<pre><code><span class="k">for</span> i <span class="k">in</span> 1..=3 {
+    println!(<span class="s">"Round {i}"</span>);
+}</code></pre>
+<p><code>1..=3</code> means 1, 2 and 3. This prints three lines.</p>
+<h2>Loop over a list</h2>
+<pre><code><span class="k">let</span> fruits = vec![<span class="s">"apple"</span>, <span class="s">"pear"</span>, <span class="s">"plum"</span>];
+<span class="k">for</span> fruit <span class="k">in</span> &amp;fruits {
+    println!(<span class="s">"I like {fruit}"</span>);
+}</code></pre>
+<h2>while: repeat until something changes</h2>
+<pre><code><span class="k">let mut</span> n = 3;
+<span class="k">while</span> n &gt; 0 {
+    println!(<span class="s">"{n}..."</span>);
+    n -= 1;
+}</code></pre>
+<p class="next"><a href="#functions">Next: functions</a></p>
+</article>
+
+<article class="page" id="functions">
+<h1>Functions</h1>
+<p class="lede">A function is a named set of steps you can use again and again.</p>
+<pre><code><span class="k">fn</span> add(a: <span class="k">i32</span>, b: <span class="k">i32</span>) -&gt; <span class="k">i32</span> {
+    a + b
+}
+
+<span class="k">fn</span> main() {
+    <span class="k">let</span> total = add(2, 3);
+    println!(<span class="s">"{total}"</span>);   <span class="c">// 5</span>
+}</code></pre>
+<ul>
+<li><code>a: i32, b: i32</code> are the inputs, with their types.</li>
+<li><code>-&gt; i32</code> says the function gives back a whole number.</li>
+<li>The last line, <code>a + b</code>, has no semicolon. That is how Rust knows it is the value to give back.</li>
+</ul>
+<div class="note">Why use functions? You write the steps once, give them a clear name, and fix mistakes in one place.</div>
+<p class="next"><a href="#ownership">Next: ownership</a></p>
+</article>
+
+<article class="page" id="ownership">
+<h1>Ownership</h1>
+<p class="lede">This is the idea that makes Rust different. Take your time with it.</p>
+<h2>The idea</h2>
+<p>Think of a library book. Only one person holds it at a time. If you give it to a friend, you no longer have it. When the last holder is done, the book goes back to the library.</p>
+<p>In Rust, every value has one <strong>owner</strong>. When the owner is finished, the value is cleaned up automatically. Giving a value to someone else is called a <strong>move</strong>.</p>
+<pre><code><span class="k">let</span> a = String::from(<span class="s">"hello"</span>);
+<span class="k">let</span> b = a;            <span class="c">// the text moves to b</span>
+<span class="c">// println!("{a}");   error: a no longer has it</span>
+println!(<span class="s">"{b}"</span>);</code></pre>
+<h2>Lending with &amp;</h2>
+<p>Moving everywhere would be annoying. Instead you can <strong>borrow</strong> a value with <code>&amp;</code>, like letting a friend read your book without giving it away.</p>
+<pre><code><span class="k">fn</span> count_letters(text: &amp;String) -&gt; <span class="k">usize</span> {
+    text.len()
+}
+
+<span class="k">let</span> word = String::from(<span class="s">"banana"</span>);
+<span class="k">let</span> n = count_letters(&amp;word);   <span class="c">// borrowed</span>
+println!(<span class="s">"{word} has {n} letters"</span>);   <span class="c">// still usable</span></code></pre>
+<p>To borrow and also change a value, use <code>&amp;mut</code>. The rule: either many readers, or one writer, never both at once.</p>
+<div class="note">When the compiler complains about â€œmovedâ€ or â€œborrowedâ€ values, it is protecting you from bugs that crash programs in other languages. Read the message; it usually tells you how to fix it.</div>
+<p class="next"><a href="#data">Next: your own data types</a></p>
+</article>
+
+<article class="page" id="data">
+<h1>Your own data types</h1>
+<h2>struct: group related facts</h2>
+<pre><code><span class="k">struct</span> Player {
+    name: String,
+    health: <span class="k">i32</span>,
+}
+
+<span class="k">let</span> hero = Player { name: String::from(<span class="s">"Ada"</span>), health: 100 };
+println!(<span class="s">"{} has {} health"</span>, hero.name, hero.health);</code></pre>
+<h2>enum: one of several choices</h2>
+<pre><code><span class="k">enum</span> Direction { Up, Down, Left, Right }
+
+<span class="k">fn</span> describe(d: Direction) -&gt; &amp;<span class="k">'static str</span> {
+    <span class="k">match</span> d {
+        Direction::Up =&gt; <span class="s">"going up"</span>,
+        Direction::Down =&gt; <span class="s">"going down"</span>,
+        Direction::Left =&gt; <span class="s">"going left"</span>,
+        Direction::Right =&gt; <span class="s">"going right"</span>,
+    }
+}</code></pre>
+<p><code>match</code> checks a value against each choice. Rust refuses to compile if you forget one.</p>
+<h2>When things can go wrong</h2>
+<p>Some steps can fail, such as turning text into a number. Rust returns a <code>Result</code>, which is either <code>Ok(value)</code> or <code>Err(problem)</code>. You decide what to do in each case.</p>
+<pre><code><span class="k">match</span> <span class="s">"42"</span>.parse::&lt;<span class="k">i32</span>&gt;() {
+    Ok(n) =&gt; println!(<span class="s">"Got {n}"</span>),
+    Err(_) =&gt; println!(<span class="s">"That is not a number"</span>),
+}</code></pre>
+<p class="next"><a href="#games">Next: making games</a></p>
+</article>
+
+<article class="page" id="games">
+<h1>Making games</h1>
+<p class="lede">Rust is popular for games because it is fast and steady, with no sudden pauses.</p>
+<h2>How a game works</h2>
+<p>Every game repeats one cycle many times a second, called the <strong>game loop</strong>: read input, update the world, draw the frame.</p>
+<h2>Pick a library</h2>
+<table>
+<tr><th>Library</th><th>Good for</th></tr>
+<tr><td><code>macroquad</code></td><td>Your first 2D game. Small and simple.</td></tr>
+<tr><td><code>Bevy</code></td><td>Bigger 2D and 3D games. Uses an â€œentity component systemâ€, which takes longer to learn.</td></tr>
+<tr><td><code>Fyrox</code></td><td>A full game engine with an editor.</td></tr>
+<tr><td><code>ggez</code></td><td>Simple 2D games with a gentle structure.</td></tr>
+</table>
+<h2>Your first game window</h2>
+<p>In a new project, run <code>cargo add macroquad</code>, then replace <code>src/main.rs</code>. This draws a square you move with the arrow keys:</p>
+<pre><code><span class="k">use</span> macroquad::prelude::*;
+
+<span class="k">#[macroquad::main(</span><span class="s">"My first game"</span><span class="k">)]</span>
+<span class="k">async fn</span> main() {
+    <span class="k">let mut</span> x = 300.0;
+    <span class="k">let mut</span> y = 200.0;
+
+    <span class="k">loop</span> {
+        <span class="c">// 1. read input</span>
+        <span class="k">if</span> is_key_down(KeyCode::Right) { x += 4.0; }
+        <span class="k">if</span> is_key_down(KeyCode::Left)  { x -= 4.0; }
+        <span class="k">if</span> is_key_down(KeyCode::Down)  { y += 4.0; }
+        <span class="k">if</span> is_key_down(KeyCode::Up)    { y -= 4.0; }
+
+        <span class="c">// 2. draw the frame</span>
+        clear_background(BLACK);
+        draw_rectangle(x, y, 40.0, 40.0, GREEN);
+        next_frame().await;
+    }
+}</code></pre>
+<p>Run it with <code>cargo run</code>. The <code>loop</code> is the game loop. The first run takes a while because Cargo downloads and builds the library.</p>
+<h2>Ideas to try next</h2>
+<ul>
+<li>Make the square bounce off the window edges using <code>screen_width()</code>.</li>
+<li>Add a second square that falls from the top, and show a score when you dodge it.</li>
+<li>Play with a <code>struct Player</code> from the data types page to hold position and speed.</li>
+</ul>
+<p class="next"><a href="#game-collisions">Next: hitting things</a>, or skip to <a href="#apps">making apps</a></p>
+</article>
+
+<article class="page" id="apps">
+<h1>Making apps</h1>
+<p class="lede">An app is a program people use to get something done. Rust can build three common kinds.</p>
+<h2>1. Terminal apps</h2>
+<p>The simplest kind. They run in a terminal, ask questions and print answers. Here is a tiny greeter:</p>
+<pre><code><span class="k">use</span> std::io;
+
+<span class="k">fn</span> main() {
+    println!(<span class="s">"What is your name?"</span>);
+    <span class="k">let mut</span> name = String::new();
+    io::stdin().read_line(&amp;<span class="k">mut</span> name).expect(<span class="s">"could not read"</span>);
+    println!(<span class="s">"Nice to meet you, {}!"</span>, name.trim());
+}</code></pre>
+<p>For apps with options like <code>--help</code>, add the <code>clap</code> library with <code>cargo add clap --features derive</code>.</p>
+<h2>2. Desktop apps with windows</h2>
+<table>
+<tr><th>Library</th><th>Style</th></tr>
+<tr><td><code>egui</code> / <code>eframe</code></td><td>Quick to start. You write the interface as code, and it redraws every frame like a game.</td></tr>
+<tr><td><code>Tauri</code></td><td>Build the interface with web technology (HTML, CSS) and use Rust for the logic behind it.</td></tr>
+<tr><td><code>Slint</code>, <code>iced</code></td><td>Other toolkits for native-looking interfaces.</td></tr>
+</table>
+<h2>3. Web servers</h2>
+<p>A server answers requests from browsers or other apps. With the <code>axum</code> and <code>tokio</code> libraries (add them with <code>cargo add axum</code> and <code>cargo add tokio --features full</code>):</p>
+<pre><code><span class="k">use</span> axum::{routing::get, Router};
+
+<span class="k">#[tokio::main]</span>
+<span class="k">async fn</span> main() {
+    <span class="k">let</span> app = Router::new().route(<span class="s">"/"</span>, get(|| <span class="k">async</span> { <span class="s">"Hello from Rust!"</span> }));
+    <span class="k">let</span> listener = tokio::net::TcpListener::bind(<span class="s">"127.0.0.1:3000"</span>).<span class="k">await</span>.unwrap();
+    axum::serve(listener, app).<span class="k">await</span>.unwrap();
+}</code></pre>
+<p>Run it, then open <code>http://127.0.0.1:3000</code> in your browser.</p>
+<div class="note">Library versions change. If code from here stops compiling, check the libraryâ€™s page on <code>crates.io</code> for its current example.</div>
+<h2>Where to find libraries</h2>
+<p>Rust libraries are called <strong>crates</strong>. Search for them at <code>crates.io</code> and read their documentation at <code>docs.rs</code>.</p>
+<p class="next"><a href="#adv-lifetimes">Next: advanced Rust</a>, or <a href="#cheatsheet">the cheat sheet</a></p>
+</article>
+
+<article class="page" id="cheatsheet">
+<h1>Cheat sheet</h1>
+<h2>Cargo commands</h2>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>cargo new name</code></td><td>Start a new project</td></tr>
+<tr><td><code>cargo run</code></td><td>Build and run</td></tr>
+<tr><td><code>cargo check</code></td><td>Look for errors without building fully</td></tr>
+<tr><td><code>cargo add crate</code></td><td>Add a library</td></tr>
+<tr><td><code>cargo test</code></td><td>Run tests</td></tr>
+<tr><td><code>cargo fmt</code></td><td>Tidy your code layout</td></tr>
+<tr><td><code>cargo clippy</code></td><td>Get style and mistake suggestions</td></tr>
+</table>
+<h2>Words to know</h2>
+<table>
+<tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>Compiler</td><td>Translates your code into a runnable program</td></tr>
+<tr><td>Variable</td><td>A named box holding a value</td></tr>
+<tr><td>Function</td><td>A reusable set of steps</td></tr>
+<tr><td>Crate</td><td>A Rust library or package</td></tr>
+<tr><td>Move</td><td>Handing a value to a new owner</td></tr>
+<tr><td>Borrow</td><td>Using a value without owning it</td></tr>
+<tr><td>Struct / enum</td><td>A group of facts / a choice between options</td></tr>
+</table>
+<h2>Where to learn more</h2>
+<ul>
+<li><strong>The Rust Book</strong> at <code>doc.rust-lang.org/book</code>, the official free guide</li>
+<li><strong>Rustlings</strong>, small exercises that teach by fixing broken code</li>
+<li><strong>Rust by Example</strong> at <code>doc.rust-lang.org/rust-by-example</code></li>
+</ul>
+</article>
+
+<article class="page" id="game-collisions">
+<h1>Hitting things</h1>
+<p class="lede">Games need to know when two things touch. That is called collision detection.</p>
+<h2>Rectangles that overlap</h2>
+<p>The easiest method is to give every object an invisible rectangle (a box) and ask whether two boxes overlap. Macroquad has a <code>Rect</code> type with an <code>overlaps</code> method.</p>
+<pre><code>let player = Rect::new(100.0, 100.0, 40.0, 40.0);   // x, y, width, height
+let coin = Rect::new(120.0, 110.0, 20.0, 20.0);
+
+if player.overlaps(&amp;coin) {
+    println!("Got the coin!");
+}</code></pre>
+<h2>Moving at the same speed on every computer</h2>
+<p>A fast computer draws more frames per second than a slow one, so "move 4 pixels per frame" would be faster on the fast machine. Fix this with <strong>delta time</strong>: the seconds since the last frame. Multiply speed (pixels per second) by it.</p>
+<pre><code>let dt = get_frame_time();
+let speed = 300.0;                 // pixels per second
+if is_key_down(KeyCode::Right) { player.x += speed * dt; }</code></pre>
+<div class="note">Rule of thumb: anything that moves should use <code>speed * dt</code>.</div>
+<p class="next"><a href="#game-dodger">Next: build a complete game</a></p>
+</article>
+
+<article class="page" id="game-dodger">
+<h1>Build a dodging game</h1>
+<p class="lede">Put it all together: a player, falling enemies, a score, and a restart when you get hit.</p>
+<p>New project, then <code>cargo add macroquad</code>. This uses a <code>struct</code> for enemies and a <code>Vec</code> (list) to hold many of them.</p>
+<pre><code>use macroquad::prelude::*;
+
+struct Enemy {
+    rect: Rect,
+    speed: f32,
+}
+
+#[macroquad::main("Dodger")]
+async fn main() {
+    let mut player = Rect::new(300.0, 500.0, 40.0, 40.0);
+    let mut enemies: Vec&lt;Enemy&gt; = Vec::new();
+    let mut score: usize = 0;
+    let mut timer = 0.0;
+
+    loop {
+        let dt = get_frame_time();
+
+        // input
+        if is_key_down(KeyCode::Right) { player.x += 300.0 * dt; }
+        if is_key_down(KeyCode::Left)  { player.x -= 300.0 * dt; }
+        player.x = player.x.clamp(0.0, screen_width() - player.w);
+        player.y = screen_height() - 60.0;
+
+        // spawn a new enemy every 0.7 seconds
+        timer += dt;
+        if timer &gt; 0.7 {
+            timer = 0.0;
+            enemies.push(Enemy {
+                rect: Rect::new(rand::gen_range(0.0, screen_width() - 30.0), -30.0, 30.0, 30.0),
+                speed: rand::gen_range(150.0, 320.0),
+            });
+        }
+
+        // move enemies and check for a hit
+        for e in enemies.iter_mut() { e.rect.y += e.speed * dt; }
+        if enemies.iter().any(|e| e.rect.overlaps(&amp;player)) {
+            enemies.clear();
+            score = 0;
+        }
+
+        // remove enemies that fell off the bottom, and score them
+        let before = enemies.len();
+        enemies.retain(|e| e.rect.y &lt; screen_height());
+        score += before - enemies.len();
+
+        // draw
+        clear_background(BLACK);
+        draw_rectangle(player.x, player.y, player.w, player.h, GREEN);
+        for e in &amp;enemies { draw_rectangle(e.rect.x, e.rect.y, e.rect.w, e.rect.h, RED); }
+        draw_text(&amp;format!("Score: {score}"), 20.0, 40.0, 36.0, WHITE);
+        next_frame().await;
+    }
+}</code></pre>
+<h2>Make it your own</h2>
+<ul>
+<li>Make enemies faster as the score grows.</li>
+<li>Add lives instead of resetting on the first hit.</li>
+<li>Add a game state <code>enum</code> with <code>Menu</code>, <code>Playing</code> and <code>GameOver</code>, and <code>match</code> on it each frame.</li>
+</ul>
+<p class="next"><a href="#game-sprites">Next: pictures and sound</a></p>
+</article>
+
+<article class="page" id="game-sprites">
+<h1>Pictures and sound</h1>
+<p class="lede">Colored boxes are great for testing. Real games use images, called sprites.</p>
+<h2>Load and draw an image</h2>
+<p>Make a folder named <code>assets</code> next to <code>Cargo.toml</code> and put a <code>ship.png</code> in it. Run the program from the project folder.</p>
+<pre><code>let ship = load_texture("assets/ship.png").await.unwrap();   // load once, before the loop
+
+loop {
+    clear_background(BLACK);
+    draw_texture(&amp;ship, 100.0, 100.0, WHITE);   // x, y, tint color
+    next_frame().await;
+}</code></pre>
+<p>Load images <em>before</em> the game loop. Loading inside the loop reloads the file every frame and makes the game slow.</p>
+<h2>Sound</h2>
+<p>Sound needs a feature switched on: <code>cargo add macroquad --features audio</code>. Then:</p>
+<pre><code>use macroquad::audio::{load_sound, play_sound_once};
+
+let jump = load_sound("assets/jump.wav").await.unwrap();
+if is_key_pressed(KeyCode::Space) { play_sound_once(&amp;jump); }</code></pre>
+<h2>Free art and sound</h2>
+<p>Search for "Kenney assets" (free game art and sounds) and "OpenGameArt". Always read the license before you share a game.</p>
+<p class="next"><a href="#game-bevy">Next: a bigger engine, Bevy</a></p>
+</article>
+
+<article class="page" id="game-bevy">
+<h1>Bevy: a bigger engine</h1>
+<p class="lede">Bevy handles 2D, 3D, sound, input and more. It organizes games in a different way from macroquad.</p>
+<h2>The ECS idea</h2>
+<p>Bevy uses an <strong>entity component system</strong> (ECS):</p>
+<table>
+<tr><th>Part</th><th>What it is</th><th>Example</th></tr>
+<tr><td>Entity</td><td>A thing in the game, just an ID</td><td>The player</td></tr>
+<tr><td>Component</td><td>A piece of data attached to an entity</td><td>Position, Health</td></tr>
+<tr><td>System</td><td>A function that runs on every entity with certain components</td><td>"Move everything that has a Velocity"</td></tr>
+</table>
+<p>Instead of one big loop, you write many small systems and Bevy runs them for you.</p>
+<h2>A spinning square</h2>
+<p>Run <code>cargo add bevy</code> (the first build is long). This spawns a square and spins it:</p>
+<pre><code>use bevy::prelude::*;
+
+#[derive(Component)]
+struct Spinner;
+
+fn main() {
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .add_systems(Startup, setup)
+        .add_systems(Update, spin)
+        .run();
+}
+
+fn setup(mut commands: Commands) {
+    commands.spawn(Camera2d);
+    commands.spawn((
+        Sprite::from_color(Color::srgb(0.2, 0.8, 0.6), Vec2::splat(120.0)),
+        Spinner,
+    ));
+}
+
+fn spin(time: Res&lt;Time&gt;, mut query: Query&lt;&amp;mut Transform, With&lt;Spinner&gt;&gt;) {
+    for mut transform in &amp;mut query {
+        transform.rotate_z(time.delta_secs());
+    }
+}</code></pre>
+<ul>
+<li><code>setup</code> runs once at <code>Startup</code>. <code>spin</code> runs every frame in <code>Update</code>.</li>
+<li><code>Spinner</code> is an empty component used as a label.</li>
+<li>The <code>Query</code> asks for the Transform of every entity that has a <code>Spinner</code>.</li>
+</ul>
+<div class="note">Bevy changes quickly and names move between versions. Use the examples folder in Bevy's own repository and the book at <code>bevy.org/learn</code> for the version you install.</div>
+<p class="next"><a href="#videos">Next: video tutorials</a></p>
+</article>
+
+<article class="page" id="videos">
+<h1>Video tutorials</h1>
+<p class="lede">Good YouTube channels and courses, grouped by what you want to do.</p>
+<div class="note">These links open YouTube searches for each course or creator, so they never break. Pick recent uploads for fast-moving libraries like Bevy, because older videos may use out-of-date code.</div>
+<h2>Learn the language</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=freeCodeCamp+Learn+Rust+Programming+Complete+Course" target="_blank" rel="noopener">freeCodeCamp: Learn Rust Programming, Complete Course</a></td><td>About 14 hours with exercises after each topic. Starts from zero.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Microsoft+Rust+for+Beginners" target="_blank" rel="noopener">Microsoft: Rust for Beginners</a></td><td>A short series with a demo after each concept.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Bek+Brace+Rust+Programming+Full+Course" target="_blank" rel="noopener">Bek Brace: Rust Programming Full Course</a></td><td>Roughly three hours of syntax with examples.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Let%27s+Get+Rusty" target="_blank" rel="noopener">Let's Get Rusty</a></td><td>Channel with approachable walkthroughs of the Rust Book.</td></tr>
+</table>
+<h2>Make games</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=macroquad+rust+game+tutorial" target="_blank" rel="noopener">Macroquad game tutorials</a></td><td>Matches the pages in this guide.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=bevy+rust+game+tutorial" target="_blank" rel="noopener">Bevy game tutorials</a></td><td>Learn ECS by building a small game.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Chris+Biscardi+Bevy" target="_blank" rel="noopener">Chris Biscardi: Bevy</a></td><td>Long-running Bevy videos and streams.</td></tr>
+</table>
+<h2>Make apps and servers</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=axum+rust+web+server+tutorial" target="_blank" rel="noopener">Axum web server tutorials</a></td><td>Build an API and connect a database.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=tauri+rust+desktop+app+tutorial" target="_blank" rel="noopener">Tauri desktop app tutorials</a></td><td>Web interface plus Rust backend.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=egui+eframe+rust+tutorial" target="_blank" rel="noopener">egui and eframe tutorials</a></td><td>Quick native windows.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=rust+clap+command+line+app+tutorial" target="_blank" rel="noopener">Command-line apps with clap</a></td><td>Build tools you run in the terminal.</td></tr>
+</table>
+<h2>Go deeper</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Jon+Gjengset+Crust+of+Rust" target="_blank" rel="noopener">Jon Gjengset: Crust of Rust</a></td><td>Long, detailed sessions on lifetimes, iterators, channels and more. Good with the Advanced pages.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=rust+lifetimes+explained" target="_blank" rel="noopener">Lifetimes explained</a></td><td>Several clear talks on the hardest topic.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=rust+async+tokio+tutorial" target="_blank" rel="noopener">Async Rust with Tokio</a></td><td>For servers and network programs.</td></tr>
+</table>
+</article>
+
+<article class="page" id="adv-lifetimes">
+<h1>Lifetimes</h1>
+<p class="lede">A lifetime is how long a reference stays valid. Usually Rust works it out. Sometimes you must say it.</p>
+<h2>The problem</h2>
+<p>A reference must never outlive the value it points to. If it could, it would point at nothing (a dangling reference). The compiler checks this with lifetimes.</p>
+<pre><code>fn longest(a: &amp;str, b: &amp;str) -&gt; &amp;str { ... }   // error: whose lifetime is the result?</code></pre>
+<p>The function returns one of two references, and Rust cannot tell which. You tell it with a <strong>lifetime parameter</strong>, written <code>'a</code>:</p>
+<pre><code>fn longest&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}</code></pre>
+<p>Read it as: "the result lives no longer than the shorter-lived of <code>a</code> and <code>b</code>". The annotation does not change how long anything lives. It only describes the relationship so the compiler can check it.</p>
+<h2>Structs that hold references</h2>
+<pre><code>struct Excerpt&lt;'a&gt; {
+    text: &amp;'a str,
+}</code></pre>
+<p>An <code>Excerpt</code> cannot outlive the text it borrows from.</p>
+<h2>Elision: when you can skip it</h2>
+<p>Rust fills in lifetimes for common cases. With one input reference, the output gets the same lifetime, so <code>fn first_word(s: &amp;str) -&gt; &amp;str</code> needs no annotation. <code>'static</code> means "lives for the whole program", like text written directly in your code.</p>
+<div class="note">Stuck on a lifetime error? Often the simplest fix is to return an owned <code>String</code> instead of a reference.</div>
+<p class="next"><a href="#adv-traits">Next: traits in depth</a></p>
+</article>
+
+<article class="page" id="adv-traits">
+<h1>Traits and generics in depth</h1>
+<p class="lede">Traits describe shared behavior. They are Rust's main tool for reusing code.</p>
+<pre><code>trait Shape {
+    fn area(&amp;self) -&gt; f64;
+    fn name(&amp;self) -&gt; String { String::from("shape") }   // default method
+}
+
+struct Circle(f64);
+struct Square(f64);
+
+impl Shape for Circle {
+    fn area(&amp;self) -&gt; f64 { 3.14159 * self.0 * self.0 }
+    fn name(&amp;self) -&gt; String { String::from("circle") }
+}
+impl Shape for Square {
+    fn area(&amp;self) -&gt; f64 { self.0 * self.0 }
+}</code></pre>
+<h2>Two ways to accept "anything with this trait"</h2>
+<table>
+<tr><th>Style</th><th>Code</th><th>Trade-off</th></tr>
+<tr><td>Generic (static)</td><td><code>fn show&lt;T: Shape&gt;(s: &amp;T)</code></td><td>Fastest. The compiler makes a copy for each type.</td></tr>
+<tr><td>Trait object (dynamic)</td><td><code>fn show(s: &amp;dyn Shape)</code></td><td>Lets you mix different types in one list. Small runtime cost.</td></tr>
+</table>
+<pre><code>let shapes: Vec&lt;Box&lt;dyn Shape&gt;&gt; = vec![Box::new(Circle(1.0)), Box::new(Square(2.0))];
+for s in &amp;shapes { println!("{} {}", s.name(), s.area()); }</code></pre>
+<h2>More tools</h2>
+<ul>
+<li><code>impl Shape</code> as a return type: "some type that is a Shape", chosen by the function.</li>
+<li><code>where</code> clauses: <code>fn f&lt;T&gt;(x: T) where T: Clone + std::fmt::Debug</code> keeps long bounds readable.</li>
+<li><code>#[derive(Debug, Clone, PartialEq)]</code> writes common traits for you.</li>
+<li>The <code>From</code> and <code>Into</code> traits convert between types. <code>Default</code> gives a starting value.</li>
+</ul>
+<p class="next"><a href="#adv-iterators">Next: closures and iterators</a></p>
+</article>
+
+<article class="page" id="adv-iterators">
+<h1>Closures and iterators</h1>
+<h2>Closures</h2>
+<p>A closure is a small function with no name that can use variables from where it was written.</p>
+<pre><code>let bonus = 10;
+let add_bonus = |x: i32| x + bonus;     // uses 'bonus' from outside
+println!("{}", add_bonus(5));          // 15</code></pre>
+<h2>Iterators</h2>
+<p>An iterator produces values one at a time. You chain steps to describe what you want, and nothing runs until you ask for the result.</p>
+<pre><code>let nums = vec![1, 2, 3, 4, 5, 6];
+
+let squares_of_evens: Vec&lt;i32&gt; = nums
+    .iter()
+    .filter(|n| *n % 2 == 0)   // keep evens
+    .map(|n| n * n)            // square them
+    .collect();                // run it, gather into a Vec
+
+let total: i32 = nums.iter().sum();
+let biggest = nums.iter().max();           // Option&lt;&amp;i32&gt;
+let any_big = nums.iter().any(|&amp;n| n &gt; 5);</code></pre>
+<table>
+<tr><th>Method</th><th>Does</th></tr>
+<tr><td><code>map</code></td><td>Changes each item</td></tr>
+<tr><td><code>filter</code></td><td>Keeps items that pass a test</td></tr>
+<tr><td><code>enumerate</code></td><td>Adds an index to each item</td></tr>
+<tr><td><code>zip</code></td><td>Pairs two iterators</td></tr>
+<tr><td><code>fold</code></td><td>Combines everything into one value</td></tr>
+<tr><td><code>collect</code></td><td>Builds a Vec, HashMap or String from the results</td></tr>
+</table>
+<p>Iterator chains compile down to code as fast as a hand-written loop.</p>
+<p class="next"><a href="#adv-pointers">Next: smart pointers</a></p>
+</article>
+
+<article class="page" id="adv-pointers">
+<h1>Smart pointers</h1>
+<p class="lede">Normal ownership means one owner. Sometimes you need something else.</p>
+<table>
+<tr><th>Type</th><th>Use it when</th></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>You want a value on the heap, or a type that contains itself</td></tr>
+<tr><td><code>Rc&lt;T&gt;</code></td><td>Several owners share one value (single thread)</td></tr>
+<tr><td><code>RefCell&lt;T&gt;</code></td><td>You must change a value that is shared, with borrow rules checked while running</td></tr>
+<tr><td><code>Arc&lt;T&gt;</code></td><td>Like <code>Rc</code>, but safe across threads</td></tr>
+</table>
+<h2>Box: a type that contains itself</h2>
+<pre><code>enum List {
+    Item(i32, Box&lt;List&gt;),
+    End,
+}
+let list = List::Item(1, Box::new(List::Item(2, Box::new(List::End))));</code></pre>
+<p>Without the <code>Box</code>, the compiler could not work out the size of <code>List</code>.</p>
+<h2>Shared and changeable</h2>
+<pre><code>use std::{cell::RefCell, rc::Rc};
+
+let shared = Rc::new(RefCell::new(vec![1]));
+let other = Rc::clone(&amp;shared);    // a second owner, not a copy of the data
+
+other.borrow_mut().push(2);
+println!("{:?}", shared.borrow());  // [1, 2]</code></pre>
+<p><code>RefCell</code> moves the "one writer or many readers" check from compile time to run time. Break the rule and the program panics, so use it sparingly.</p>
+<p class="next"><a href="#adv-concurrency">Next: threads and async</a></p>
+</article>
+
+<article class="page" id="adv-concurrency">
+<h1>Threads and async</h1>
+<p class="lede">Doing several things at once, without data races.</p>
+<h2>Threads</h2>
+<p>Share a counter across threads with <code>Arc</code> (shared ownership) and <code>Mutex</code> (one thread at a time).</p>
+<pre><code>use std::{sync::{Arc, Mutex}, thread};
+
+let counter = Arc::new(Mutex::new(0));
+let mut handles = vec![];
+
+for _ in 0..4 {
+    let c = Arc::clone(&amp;counter);
+    handles.push(thread::spawn(move || {
+        *c.lock().unwrap() += 1;
+    }));
+}
+for h in handles { h.join().unwrap(); }
+println!("{}", *counter.lock().unwrap());   // 4</code></pre>
+<p><code>move</code> hands the closure its own copy of <code>c</code>. If you forget the <code>Arc</code> or <code>Mutex</code>, the compiler refuses to build. That is how Rust prevents data races.</p>
+<h2>Channels</h2>
+<p>Threads can also send messages instead of sharing memory.</p>
+<pre><code>use std::sync::mpsc;
+
+let (tx, rx) = mpsc::channel();
+thread::spawn(move || { tx.send("hello from a thread").unwrap(); });
+println!("{}", rx.recv().unwrap());</code></pre>
+<h2>Async</h2>
+<p>Threads are great for heavy calculation. For programs that mostly wait (networks, files), <code>async</code> lets one thread juggle thousands of tasks. Rust's standard library defines <code>async fn</code> and <code>.await</code>, but you add a runtime such as <code>tokio</code> to run them, as in the axum example.</p>
+<pre><code>#[tokio::main]
+async fn main() {
+    let (a, b) = tokio::join!(fetch("one"), fetch("two"));   // both run at once
+}</code></pre>
+<p class="next"><a href="#adv-tools">Next: errors, tests and tools</a></p>
+</article>
+
+<article class="page" id="adv-tools">
+<h1>Errors, tests and tools</h1>
+<h2>Your own error type</h2>
+<pre><code>use std::{fmt, num::ParseIntError};
+
+#[derive(Debug)]
+enum ConfigError {
+    Missing(String),
+    BadNumber(ParseIntError),
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        match self {
+            ConfigError::Missing(name) =&gt; write!(f, "missing {name}"),
+            ConfigError::BadNumber(e) =&gt; write!(f, "bad number: {e}"),
+        }
+    }
+}
+impl std::error::Error for ConfigError {}
+
+impl From&lt;ParseIntError&gt; for ConfigError {
+    fn from(e: ParseIntError) -&gt; Self { ConfigError::BadNumber(e) }
+}
+
+fn port(text: &amp;str) -&gt; Result&lt;u16, ConfigError&gt; {
+    if text.is_empty() { return Err(ConfigError::Missing("port".into())); }
+    Ok(text.parse::&lt;u16&gt;()?)    // ? converts the error using From
+}</code></pre>
+<p>The <code>thiserror</code> crate writes the <code>Display</code> and <code>From</code> code for libraries, and <code>anyhow</code> gives a simple catch-all error for applications.</p>
+<h2>Tests</h2>
+<pre><code>#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_a_port() {
+        assert_eq!(port("8080").unwrap(), 8080);
+    }
+}</code></pre>
+<p>Run them with <code>cargo test</code>.</p>
+<h2>Modules and crates</h2>
+<p>Split code with <code>mod name;</code> (a file <code>name.rs</code>), make items visible with <code>pub</code>, and bring them in with <code>use</code>. Large projects group several crates in a <em>workspace</em>.</p>
+<h2>Two sharp tools</h2>
+<ul>
+<li><strong>unsafe</strong>: a block where you promise the compiler you are upholding rules it cannot check, for things like talking to C code. Keep these blocks tiny.</li>
+<li><strong>macros</strong>: code that writes code. <code>println!</code> and <code>vec!</code> are macros. You can write your own with <code>macro_rules!</code>.</li>
+</ul>
+<h2>Keep going</h2>
+<p>Read <em>The Rustonomicon</em> for unsafe Rust, <em>The Async Book</em> for async, and the standard library docs at <code>doc.rust-lang.org/std</code>.</p>
+</article>
+
+
+<article class="page" id="library-guide">
+<h1>Rust libraries and crates</h1>
+<p class="lede">Rust libraries are published as <strong>crates</strong>. Think of them as reusable building blocks: add the crates your project needs, then use their APIs from your code.</p>
+<h2>How libraries fit into Rust</h2>
+<p>A crate is a compiled unit of Rust code. A library crate provides code other projects can use; a binary crate builds a runnable program. A Cargo package can contain one or both. Crates are commonly downloaded from <a href="https://crates.io" rel="noopener">crates.io</a>, with API documentation on <a href="https://docs.rs" rel="noopener">docs.rs</a>.</p>
+<pre><code>cargo add serde --features derive
+cargo add serde_json
+
+# Cargo.toml records dependencies; use the crate from Rust code.
+use serde::{Deserialize, Serialize};</code></pre>
+<p>Some dependencies are always needed, some are only for tests (<code>[dev-dependencies]</code>), and some are enabled only on a particular platform or behind a feature. A crate can serve more than one purpose, so these categories are practical starting points rather than strict boundaries.</p>
+<h2>Common library types</h2>
+<div class="library-grid">
+  <section class="library-card"><h3>Command-line tools</h3><p>Parse flags and arguments, prompt users, or show progress bars.</p><p class="examples"><code>clap</code> · <code>dialoguer</code> · <code>indicatif</code></p></section>
+  <section class="library-card"><h3>Web frameworks and servers</h3><p>Handle routes, requests, middleware, and APIs.</p><p class="examples"><code>axum</code> · <code>actix-web</code> · <code>Rocket</code></p></section>
+  <section class="library-card"><h3>Async runtimes</h3><p>Schedule asynchronous tasks and provide timers, sockets, and other async services.</p><p class="examples"><code>tokio</code> · <code>async-std</code> · <code>smol</code></p></section>
+  <section class="library-card"><h3>HTTP and networking</h3><p>Make HTTP requests, build protocol clients, or implement RPC services.</p><p class="examples"><code>reqwest</code> · <code>hyper</code> · <code>tonic</code></p></section>
+  <section class="library-card"><h3>Serialization and formats</h3><p>Convert Rust data to JSON, TOML, YAML, and other formats, and back again.</p><p class="examples"><code>serde</code> · <code>serde_json</code> · <code>toml</code></p></section>
+  <section class="library-card"><h3>Databases and storage</h3><p>Connect to SQL databases, build queries, or embed a local database.</p><p class="examples"><code>sqlx</code> · <code>Diesel</code> · <code>rusqlite</code></p></section>
+  <section class="library-card"><h3>Desktop and GUI</h3><p>Create native windows and interfaces, or combine a web frontend with a Rust backend.</p><p class="examples"><code>egui/eframe</code> · <code>iced</code> · <code>Slint</code> · <code>Tauri</code></p></section>
+  <section class="library-card"><h3>Games and engines</h3><p>Draw 2D/3D scenes, handle input, and organize game entities and systems.</p><p class="examples"><code>macroquad</code> · <code>Bevy</code> · <code>Fyrox</code> · <code>ggez</code></p></section>
+  <section class="library-card"><h3>Graphics, images, and audio</h3><p>Load and transform images, render with the GPU, or play and process sound.</p><p class="examples"><code>image</code> · <code>wgpu</code> · <code>rodio</code></p></section>
+  <section class="library-card"><h3>Parsing and text</h3><p>Search text, parse a language or file format, and build syntax tools.</p><p class="examples"><code>regex</code> · <code>nom</code> · <code>pest</code> · <code>winnow</code></p></section>
+  <section class="library-card"><h3>Data and scientific computing</h3><p>Work with arrays, data frames, statistics, and charts.</p><p class="examples"><code>ndarray</code> · <code>Polars</code> · <code>plotters</code></p></section>
+  <section class="library-card"><h3>Testing and benchmarks</h3><p>Generate test cases, compare snapshots, create mocks, and measure performance.</p><p class="examples"><code>proptest</code> · <code>insta</code> · <code>mockall</code> · <code>criterion</code></p></section>
+  <section class="library-card"><h3>Errors, logging, and diagnostics</h3><p>Report useful errors, record structured events, and inspect program behavior.</p><p class="examples"><code>thiserror</code> · <code>anyhow</code> · <code>tracing</code></p></section>
+  <section class="library-card"><h3>Cryptography and TLS</h3><p>Use reviewed implementations for encryption, password hashing, and secure connections.</p><p class="examples"><code>rustls</code> · <code>ring</code> · <code>argon2</code></p></section>
+  <section class="library-card"><h3>Systems and embedded</h3><p>Talk to operating-system APIs, C libraries, microcontrollers, and hardware.</p><p class="examples"><code>libc</code> · <code>bindgen</code> · <code>embedded-hal</code> · <code>Embassy</code></p></section>
+</div>
+<h2>Choosing a crate</h2>
+<ul>
+<li>Start with the problem and platform: check supported operating systems, Rust versions, and whether it fits your project.</li>
+<li>Read the current docs and examples, release history, issue activity, and license. Popularity alone does not guarantee a good fit.</li>
+<li>Check transitive dependencies and security advisories. <code>cargo tree</code> shows the dependency graph; update deliberately and test after upgrades.</li>
+<li>Prefer a focused, maintained crate with a clear API. Avoid adding a dependency when the standard library already solves the job well.</li>
+</ul>
+<p class="note">Crate names and APIs can change. Treat examples as a starting point, then check the version listed on crates.io and its matching docs.rs page.</p>
+<p class="next"><a href="#apps">Next: build apps with Rust libraries</a></p>
+</article>
+
+<article class="page" id="simplified">
+
+<h1>Rust Simplified</h1>
+<p class="lede">The main ideas of the official Rust documentation, written in short, plain sections. Read it top to bottom, or jump to what you need.</p>
+
+
+<ul class="toc">
+<li><a href="#simplified-start">1. Getting started</a></li>
+<li><a href="#simplified-basics">2. Variables and types</a></li>
+<li><a href="#simplified-flow">3. Functions and control flow</a></li>
+<li><a href="#simplified-ownership">4. Ownership</a></li>
+<li><a href="#simplified-structs">5. Structs</a></li>
+<li><a href="#simplified-enums">6. Enums and match</a></li>
+<li><a href="#simplified-modules">7. Modules and packages</a></li>
+<li><a href="#simplified-collections">8. Collections</a></li>
+<li><a href="#simplified-errors">9. Error handling</a></li>
+<li><a href="#simplified-generics">10. Generics, traits, lifetimes</a></li>
+<li><a href="#simplified-tests">11. Testing</a></li>
+<li><a href="#simplified-iterators">12. Closures and iterators</a></li>
+<li><a href="#simplified-cargo">13. Cargo and crates</a></li>
+<li><a href="#simplified-pointers">14. Smart pointers</a></li>
+<li><a href="#simplified-threads">15. Concurrency</a></li>
+<li><a href="#simplified-async">16. Async</a></li>
+<li><a href="#simplified-patterns">17. Patterns</a></li>
+<li><a href="#simplified-oop">18. Object-oriented ideas</a></li>
+<li><a href="#simplified-advanced">19. Unsafe and macros</a></li>
+<li><a href="#simplified-std">20. Standard library cheat sheet</a></li>
+</ul>
+
+<h2 id="simplified-start">1. Getting started</h2>
+<p>Install Rust from <code>rustup.rs</code>. It gives you <code>rustc</code> (the compiler) and <code>cargo</code> (the project tool).</p>
+<pre><code>cargo new hello     # make a project
+cd hello
+cargo run           # build and run</code></pre>
+<pre><code>fn main() {
+    println!("Hello, world!");   // ! means println is a macro
+}</code></pre>
+<p>Every program starts at <code>fn main</code>. Lines end with <code>;</code>. Comments start with <code>//</code>.</p>
+
+<h2 id="simplified-basics">2. Variables and types</h2>
+<p>Variables cannot change unless marked <code>mut</code>. Redeclaring with <code>let</code> ("shadowing") makes a new variable with the same name.</p>
+<pre><code>let x = 5;
+let mut y = 1;  y += 1;
+let x = x * 2;          // shadowing: a new x
+const MAX: u32 = 100;   // constant: always typed, never changes</code></pre>
+<table>
+<tr><th>Type</th><th>Meaning</th></tr>
+<tr><td><code>i8 i16 i32 i64 i128 isize</code></td><td>Whole numbers, can be negative (<code>i32</code> is the default)</td></tr>
+<tr><td><code>u8 u16 u32 u64 u128 usize</code></td><td>Whole numbers, zero and up</td></tr>
+<tr><td><code>f32 f64</code></td><td>Decimals (<code>f64</code> is the default)</td></tr>
+<tr><td><code>bool</code>, <code>char</code></td><td><code>true/false</code>, one character like <code>'a'</code></td></tr>
+<tr><td><code>(i32, f64)</code></td><td>Tuple: a fixed group of mixed values, read with <code>t.0</code></td></tr>
+<tr><td><code>[i32; 3]</code></td><td>Array: a fixed-length list</td></tr>
+<tr><td><code>&amp;str</code>, <code>String</code></td><td>Borrowed text, and text you own and can grow</td></tr>
+</table>
+
+<h2 id="simplified-flow">3. Functions and control flow</h2>
+<pre><code>fn add(a: i32, b: i32) -&gt; i32 {
+    a + b                   // no semicolon: this is the return value
+}
+
+if n &gt; 0 { println!("positive"); } else { println!("not"); }
+let label = if n % 2 == 0 { "even" } else { "odd" };   // if is an expression
+
+for i in 0..3 { }            // 0, 1, 2
+for item in &amp;list { }        // each item
+while n &gt; 0 { n -= 1; }
+loop { break; }              // runs until break</code></pre>
+
+<h2 id="simplified-ownership">4. Ownership</h2>
+<p>Three rules: every value has one owner; there is only one owner at a time; when the owner goes out of scope, the value is dropped (freed).</p>
+<pre><code>let a = String::from("hi");
+let b = a;              // moved: a can no longer be used
+let c = b.clone();      // deep copy: both usable
+let n = 5; let m = n;   // numbers are Copy: both usable</code></pre>
+<p>To use a value without taking it, <strong>borrow</strong> it with <code>&amp;</code>. You may have many <code>&amp;T</code> readers, or exactly one <code>&amp;mut T</code> writer, never both at once.</p>
+<pre><code>fn len(s: &amp;String) -&gt; usize { s.len() }
+fn add_bang(s: &amp;mut String) { s.push('!'); }</code></pre>
+<p>A <strong>slice</strong> borrows part of a string or list: <code>&amp;s[0..3]</code>.</p>
+
+<h2 id="simplified-structs">5. Structs</h2>
+<pre><code>struct User { name: String, age: u32 }
+
+impl User {
+    fn new(name: &amp;str, age: u32) -&gt; User {         // associated function
+        User { name: name.to_string(), age }
+    }
+    fn greet(&amp;self) { println!("Hi, {}", self.name); }   // method
+}
+
+let u = User::new("Ada", 36);
+u.greet();</code></pre>
+<p>Also: tuple structs <code>struct Point(i32, i32);</code> and unit structs <code>struct Marker;</code>. Add <code>#[derive(Debug)]</code> to print with <code>{:?}</code>.</p>
+
+<h2 id="simplified-enums">6. Enums and match</h2>
+<pre><code>enum Shape { Circle(f64), Rect { w: f64, h: f64 }, Empty }
+
+match shape {
+    Shape::Circle(r) =&gt; 3.14 * r * r,
+    Shape::Rect { w, h } =&gt; w * h,
+    Shape::Empty =&gt; 0.0,
+}   // must cover every case
+
+if let Some(x) = maybe { }   // short form for one case</code></pre>
+<p>Rust has no null. Instead <code>Option&lt;T&gt;</code> is <code>Some(value)</code> or <code>None</code>.</p>
+
+<h2 id="simplified-modules">7. Modules and packages</h2>
+<p>A <strong>package</strong> is what Cargo builds. A <strong>crate</strong> is one compiled unit (a program or a library). A <strong>module</strong> groups code inside a crate. Everything is private unless marked <code>pub</code>.</p>
+<pre><code>mod shop {
+    pub fn open() { }
+}
+use shop::open;         // bring a name into scope
+// mod shop;            // or put it in its own file, shop.rs</code></pre>
+
+<h2 id="simplified-collections">8. Collections</h2>
+<pre><code>let mut v = vec![1, 2, 3];      v.push(4);        // Vec: growable list
+let first = v[0];               let maybe = v.get(9);   // get gives Option
+
+let mut s = String::from("hello");  s.push_str(" world");   // String
+
+use std::collections::HashMap;
+let mut scores = HashMap::new();
+scores.insert("Ada", 10);
+*scores.entry("Ada").or_insert(0) += 5;    // add or update</code></pre>
+
+<h2 id="simplified-errors">9. Error handling</h2>
+<p><code>panic!</code> stops the program for bugs that should never happen. For problems that can happen, return <code>Result&lt;T, E&gt;</code>: either <code>Ok(value)</code> or <code>Err(error)</code>.</p>
+<pre><code>fn read_age(text: &amp;str) -&gt; Result&lt;u32, std::num::ParseIntError&gt; {
+    let age = text.trim().parse::&lt;u32&gt;()?;   // ? returns the error early
+    Ok(age)
+}
+
+let n = read_age("42").unwrap_or(0);   // default on error
+let m = read_age("x").expect("need a number");   // panic with message</code></pre>
+
+<h2 id="simplified-generics">10. Generics, traits, lifetimes</h2>
+<p><strong>Generics</strong> let one function or type work for many types. <strong>Traits</strong> describe shared behavior. <strong>Lifetimes</strong> say how long references stay valid.</p>
+<pre><code>fn biggest&lt;T: PartialOrd + Copy&gt;(a: T, b: T) -&gt; T { if a &gt; b { a } else { b } }
+
+trait Speak { fn speak(&amp;self) -&gt; String; }
+struct Dog;
+impl Speak for Dog { fn speak(&amp;self) -&gt; String { "Woof".into() } }
+
+fn longest&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str { if x.len() &gt; y.len() { x } else { y } }</code></pre>
+<p>Use <code>&amp;dyn Speak</code> or <code>Box&lt;dyn Speak&gt;</code> to mix different types behind one trait.</p>
+
+<h2 id="simplified-tests">11. Testing</h2>
+<pre><code>#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn adds() { assert_eq!(add(2, 3), 5); }
+}</code></pre>
+<p>Run with <code>cargo test</code>. Other checks: <code>assert!(cond)</code>, <code>assert_ne!(a, b)</code>. Add <code>#[should_panic]</code> to expect a panic.</p>
+
+<h2 id="simplified-iterators">12. Closures and iterators</h2>
+<pre><code>let add = |a, b| a + b;                       // closure
+let evens: Vec&lt;i32&gt; = (1..10)
+    .filter(|n| n % 2 == 0)
+    .map(|n| n * n)
+    .collect();                               // nothing runs until collect</code></pre>
+<p>Common steps: <code>map</code>, <code>filter</code>, <code>enumerate</code>, <code>zip</code>, <code>sum</code>, <code>fold</code>, <code>any</code>, <code>all</code>, <code>take</code>, <code>rev</code>.</p>
+
+<h2 id="simplified-cargo">13. Cargo and crates</h2>
+<table>
+<tr><th>Command</th><th>Does</th></tr>
+<tr><td><code>cargo new</code> / <code>cargo init</code></td><td>Create a project</td></tr>
+<tr><td><code>cargo run</code> / <code>build</code> / <code>check</code></td><td>Run, compile, or just check for errors</td></tr>
+<tr><td><code>cargo build --release</code></td><td>Optimized build for sharing</td></tr>
+<tr><td><code>cargo add name</code></td><td>Add a library from crates.io</td></tr>
+<tr><td><code>cargo test</code>, <code>fmt</code>, <code>clippy</code>, <code>doc --open</code></td><td>Test, format, lint, read docs</td></tr>
+</table>
+<p>Your settings live in <code>Cargo.toml</code>. Find libraries at <code>crates.io</code> and their docs at <code>docs.rs</code>.</p>
+
+<h2 id="simplified-pointers">14. Smart pointers</h2>
+<table>
+<tr><th>Type</th><th>Use</th></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>Put a value on the heap; needed for types that contain themselves</td></tr>
+<tr><td><code>Rc&lt;T&gt;</code></td><td>Several owners share one value (one thread)</td></tr>
+<tr><td><code>RefCell&lt;T&gt;</code></td><td>Change a value through a shared reference; rules checked at run time</td></tr>
+<tr><td><code>Arc&lt;T&gt;</code></td><td>Like <code>Rc</code>, safe across threads</td></tr>
+</table>
+<pre><code>let shared = Rc::new(RefCell::new(0));
+*shared.borrow_mut() += 1;</code></pre>
+
+<h2 id="simplified-threads">15. Concurrency</h2>
+<pre><code>use std::{sync::{Arc, Mutex, mpsc}, thread};
+
+let count = Arc::new(Mutex::new(0));
+let c = Arc::clone(&amp;count);
+let h = thread::spawn(move || { *c.lock().unwrap() += 1; });
+h.join().unwrap();                 // wait for the thread
+
+let (tx, rx) = mpsc::channel();    // send messages between threads
+thread::spawn(move || tx.send(7).unwrap());
+let got = rx.recv().unwrap();</code></pre>
+<p>Rust refuses to compile code that could cause a data race. <code>Send</code> and <code>Sync</code> are the traits that mark what is safe to share.</p>
+
+<h2 id="simplified-async">16. Async</h2>
+<p>Async code waits without blocking a thread, which suits networks and servers. <code>async fn</code> makes a task and <code>.await</code> pauses until it is done. You need a runtime such as <code>tokio</code> to run it.</p>
+<pre><code>#[tokio::main]
+async fn main() {
+    let body = fetch("https://example.com").await;
+}</code></pre>
+
+<h2 id="simplified-patterns">17. Patterns</h2>
+<p>Patterns appear in <code>match</code>, <code>let</code>, <code>if let</code>, <code>while let</code> and function arguments.</p>
+<pre><code>let (x, y) = (1, 2);
+match n {
+    1 | 2 =&gt; "small",
+    3..=9 =&gt; "medium",
+    n if n &lt; 0 =&gt; "negative",     // guard
+    _ =&gt; "other",                  // anything else
+}
+let Point { x, .. } = p;           // pick a field, ignore the rest</code></pre>
+
+<h2 id="simplified-oop">18. Object-oriented ideas</h2>
+<p>Rust has no inheritance. You get the same goals other ways: structs with methods for objects, <code>pub</code> for encapsulation, and traits with <code>dyn Trait</code> for polymorphism (different types used through one interface). To reuse behavior, give the trait default methods.</p>
+
+<h2 id="simplified-advanced">19. Unsafe and macros</h2>
+<p><code>unsafe { }</code> allows a few extra actions (raw pointers, calling C code) where you promise the rules are upheld. Keep it small and wrapped in safe functions. <strong>Macros</strong> write code for you: <code>macro_rules!</code> for simple ones, and derive macros like <code>#[derive(Debug)]</code>.</p>
+<p class="tip">Also worth knowing: type aliases (<code>type Id = u32;</code>), the never type <code>!</code>, operator overloading through traits like <code>Add</code>, and <code>Deref</code> for pointer-like types.</p>
+
+<h2 id="simplified-std">20. Standard library cheat sheet</h2>
+<h3>Option and Result</h3>
+<table>
+<tr><th>Method</th><th>Does</th></tr>
+<tr><td><code>unwrap()</code></td><td>Get the value or panic</td></tr>
+<tr><td><code>unwrap_or(d)</code></td><td>Get the value or use <code>d</code></td></tr>
+<tr><td><code>map(f)</code></td><td>Change the value inside, if there is one</td></tr>
+<tr><td><code>is_some()</code> / <code>is_ok()</code></td><td>Check without opening it</td></tr>
+<tr><td><code>ok_or(e)</code></td><td>Turn an Option into a Result</td></tr>
+</table>
+<h3>String and &amp;str</h3>
+<p><code>len</code>, <code>is_empty</code>, <code>push</code>, <code>push_str</code>, <code>trim</code>, <code>split</code>, <code>contains</code>, <code>replace</code>, <code>to_uppercase</code>, <code>parse</code>, <code>chars</code>, <code>to_string</code>.</p>
+<h3>Vec</h3>
+<p><code>push</code>, <code>pop</code>, <code>len</code>, <code>insert</code>, <code>remove</code>, <code>contains</code>, <code>sort</code>, <code>reverse</code>, <code>iter</code>, <code>get</code>, <code>first</code>, <code>last</code>, <code>extend</code>, <code>clear</code>.</p>
+<h3>HashMap</h3>
+<p><code>insert</code>, <code>get</code>, <code>remove</code>, <code>contains_key</code>, <code>entry().or_insert()</code>, <code>keys</code>, <code>values</code>, <code>iter</code>.</p>
+<h3>Printing</h3>
+<pre><code>println!("{} and {}", a, b);     println!("{name} is {age}");
+println!("{:?}", value);          println!("{:#?}", value);   // debug, pretty
+println!("{:.2}", 3.14159);       // 3.14</code></pre>
+<h3>Input and files</h3>
+<pre><code>let mut line = String::new();
+std::io::stdin().read_line(&amp;mut line).unwrap();
+let text = std::fs::read_to_string("notes.txt")?;
+std::fs::write("out.txt", "hello")?;</code></pre>
+
+<h2>The official sources</h2>
+<p>This page simplifies the main ideas. For full detail, go to <a href="https://doc.rust-lang.org/book/" rel="noopener">The Rust Book</a>, <a href="https://doc.rust-lang.org/std/" rel="noopener">the standard library docs</a>, <a href="https://doc.rust-lang.org/rust-by-example/" rel="noopener">Rust by Example</a>, <a href="https://doc.rust-lang.org/reference/" rel="noopener">the Reference</a>, and <a href="https://doc.rust-lang.org/nomicon/" rel="noopener">the Rustonomicon</a>.</p>
+
+</article>
+</main>
+</div>
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll('.page')),links=document.querySelectorAll('nav a');
+  var input=document.getElementById('search-input');
+  var results=document.getElementById('search-results');
+  var resultsTitle=document.getElementById('results-title');
+  var resultsCount=document.getElementById('results-count');
+  var resultsList=document.getElementById('results-list');
+  var sections=[];
+  pages.forEach(function(page){
+    var title=page.querySelector('h1');
+    var current={title:title?title.textContent.trim():'Rust guide',id:page.id,text:[]};
+    var sectionNumber=0;
+    Array.prototype.forEach.call(page.children,function(node){
+      if(node.tagName==='H1')return;
+      if(node.tagName==='H2'){
+        if(current.text.length)sections.push({title:current.title,id:current.id,text:current.text.join(' ').replace(/\s+/g,' ').trim()});
+        if(!node.id)node.id=page.id+'-section-'+(++sectionNumber);
+        current={title:node.textContent.trim(),id:node.id,text:[]};
+      }else{
+        current.text.push(node.innerText||node.textContent||'');
+      }
+    });
+    if(current.text.length)sections.push({title:current.title,id:current.id,text:current.text.join(' ').replace(/\s+/g,' ').trim()});
+  });
+  function escapeHtml(value){
+    return value.replace(/[&<>"']/g,function(char){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char];
+    });
+  }
+  function snippetFor(text,terms){
+    var lower=text.toLocaleLowerCase();
+    var start=terms.reduce(function(best,term){
+      var index=lower.indexOf(term);
+      return index>=0&&(best<0||index<best)?index:best;
+    },-1);
+    start=Math.max(0,(start<0?0:start)-65);
+    var end=Math.min(text.length,start+210);
+    var excerpt=(start>0?'…':'')+text.slice(start,end)+(end<text.length?'…':'');
+    excerpt=escapeHtml(excerpt);
+    terms.forEach(function(term){
+      var safe=escapeHtml(term).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      excerpt=excerpt.replace(new RegExp('('+safe+')','gi'),'<mark>$1</mark>');
+    });
+    return excerpt;
+  }
+  function search(query){
+    var terms=query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
+    if(!terms.length){results.classList.remove('visible');resultsList.replaceChildren();return;}
+    var matches=sections.map(function(section){
+      var searchable=(section.title+' '+section.text).toLocaleLowerCase();
+      var score=terms.reduce(function(total,term){
+        return total+Math.min(searchable.split(term).length-1,5);
+      },0);
+      return {section:section,score:score};
+    }).filter(function(item){return item.score>0;})
+      .sort(function(a,b){return b.score-a.score||a.section.title.localeCompare(b.section.title);});
+    resultsTitle.textContent='Results for “'+query.trim()+'”';
+    resultsCount.textContent=matches.length+' '+(matches.length===1?'section':'sections');
+    if(!matches.length){
+      resultsList.innerHTML='<div class="no-results"><strong>No matches found.</strong> Try a different word or phrase from the guides.</div>';
+    }else{
+      resultsList.innerHTML=matches.map(function(item){
+        var section=item.section;
+        return '<a class="result-card" href="#'+encodeURIComponent(section.id)+'">'+
+          '<div class="result-category">'+escapeHtml(section.title)+'</div>'+
+          '<div class="result-title">'+escapeHtml(section.title)+'</div>'+
+          '<p class="result-snippet">'+snippetFor(section.text||section.title,terms)+'</p></a>';
+      }).join('');
+    }
+    results.classList.add('visible');
+  }
+  function show(){
+    var id=(location.hash||'#welcome').slice(1);
+    var target=document.getElementById(id);
+    var page=target&&(target.classList.contains('page')?target:target.closest('.page'));
+    if(!page){target=document.getElementById('welcome');page=target;}
+    pages.forEach(function(p){p.classList.toggle('on',p===page)});
+    links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+page.id)});
+    if(target&&target!==page)target.scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);show();
+  document.getElementById('search-form').addEventListener('submit',function(event){
+    event.preventDefault();search(input.value);
+  });
+  input.addEventListener('input',function(){search(input.value);});
+  document.querySelectorAll('[data-query]').forEach(function(button){
+    button.addEventListener('click',function(){
+      input.value=button.getAttribute('data-query');search(input.value);input.focus();
+    });
+  });
+  document.addEventListener('keydown',function(event){
+    if(event.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+      event.preventDefault();input.focus();
+    }
+    if(event.key==='Escape'&&document.activeElement===input){input.value='';search('');}
+  });
+  document.querySelectorAll('pre').forEach(function(p){
+    var b=document.createElement('button');b.type='button';b.textContent='Copy';
+    b.onclick=function(){try{navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)})}catch(e){}};
+    p.appendChild(b);
+  });
+  document.getElementById('theme').onclick=function(){
+    var r=document.documentElement,d=matchMedia('(prefers-color-scheme: dark)').matches;
+    var cur=r.getAttribute('data-theme')||(d?'dark':'light');
+    r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  };
+})();
+</script>
+</body>
+</html>

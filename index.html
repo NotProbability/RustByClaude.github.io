@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rust, in plain words</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f1;--panel:#e2eae8;--ink:#14231f;--mute:#4d625c;--acc:#0f766e;--code:#14231f;--codefg:#d8ece7;--line:#c5d3cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1816;--panel:#15231f;--ink:#dcebe6;--mute:#8fa8a0;--acc:#4fd1c0;--code:#091210;--line:#243833;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1816;--panel:#15231f;--ink:#dcebe6;--mute:#8fa8a0;--acc:#4fd1c0;--code:#091210;--line:#243833;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:1rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:var(--panel);border-right:1px solid var(--line);padding:1.5rem 1.25rem}
+nav .brand{font-weight:600;font-size:1.15rem;margin:0 0 .25rem}
+nav .sub{margin:0 0 1rem;color:var(--mute);font-size:.9rem;line-height:1.4}
+nav h3{font-size:.85rem;color:var(--mute);margin:1.1rem 0 .3rem;font-weight:600}
+nav a{display:block;padding:.3rem .6rem;margin:0 -.6rem;border-radius:4px;color:var(--ink);text-decoration:none;font-size:.95rem}
+nav a:hover,nav a.on{background:var(--bg)}
+nav a.on{color:var(--acc);font-weight:600}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav button{margin-top:1.25rem;background:none;border:1px solid var(--line);color:var(--ink);padding:.35rem .7rem;border-radius:4px;font:inherit;font-size:.85rem;cursor:pointer}
+main{padding:3rem clamp(1.25rem,5vw,4rem) 5rem;max-width:52rem}
+.page{display:none}.page.on{display:block}
+h1{font-size:clamp(2rem,5vw,3rem);line-height:1.15;margin:0 0 .75rem;letter-spacing:-.02em}
+h2{font-size:1.4rem;margin:2.2rem 0 .5rem}
+.lede{font-size:1.2rem;color:var(--mute);max-width:36rem}
+p,li{max-width:40rem}
+code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.88em;background:var(--panel);padding:.1em .35em;border-radius:3px}
+pre{position:relative;background:var(--code);color:var(--codefg);padding:1rem 1.1rem;border-radius:6px;overflow-x:auto;margin:1rem 0;border-left:3px solid var(--acc)}
+pre code{background:none;padding:0;font-size:.88rem;line-height:1.6;color:inherit}
+.k{color:#5eead4}.s{color:#f6c177}.c{color:#8fa8a0;font-style:italic}
+pre button{position:absolute;top:.4rem;right:.4rem;background:#ffffff1a;color:var(--codefg);border:0;border-radius:3px;padding:.2rem .5rem;font-size:.75rem;cursor:pointer}
+.note{background:var(--panel);border-left:3px solid var(--acc);padding:.75rem 1rem;border-radius:0 6px 6px 0;max-width:40rem;margin:1rem 0}
+table{border-collapse:collapse;margin:1rem 0;font-size:.95rem;display:block;overflow-x:auto;max-width:100%}
+th,td{text-align:left;padding:.45rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}
+.next{margin-top:3rem;padding-top:1rem;border-top:1px solid var(--line)}
+@media (max-width:760px){.wrap{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding-top:2rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav aria-label="Pages">
+<p class="brand">Rust, in plain words</p>
+<p class="sub">No coding experience needed.</p>
+<h3>Start here</h3>
+<a href="#welcome">What is Rust?</a>
+<a href="#setup">Set up and run code</a>
+<h3>The basics</h3>
+<a href="#basics">Storing information</a>
+<a href="#logic">Decisions and repeating</a>
+<a href="#functions">Functions</a>
+<a href="#ownership">Ownership</a>
+<a href="#data">Your own data types</a>
+<h3>Build things</h3>
+<a href="#games">Making games</a>
+<a href="#game-collisions">Hitting things</a>
+<a href="#game-dodger">Build a dodging game</a>
+<a href="#game-sprites">Pictures and sound</a>
+<a href="#game-bevy">Bevy engine</a>
+<a href="#apps">Making apps</a>
+<h3>Advanced</h3>
+<a href="#adv-lifetimes">Lifetimes</a>
+<a href="#adv-traits">Traits and generics</a>
+<a href="#adv-iterators">Closures and iterators</a>
+<a href="#adv-pointers">Smart pointers</a>
+<a href="#adv-concurrency">Threads and async</a>
+<a href="#adv-tools">Errors, tests, tools</a>
+<h3>Resources</h3>
+<a href="#videos">Video tutorials</a>
+<a href="#cheatsheet">Cheat sheet</a>
+<button id="theme" type="button">Switch theme</button>
+</nav>
+<main>
+
+<article class="page" id="welcome">
+<h1>What is Rust?</h1>
+<p class="lede">Programming means writing instructions a computer follows. Rust is a language for writing those instructions so they run fast and don’t crash in surprising ways.</p>
+<h2>What is code?</h2>
+<p>Code is text that tells a computer what to do, one step at a time, like a recipe. You write it in a file, and a program called a <strong>compiler</strong> translates it into something the computer can run. Rust’s compiler is unusually helpful: when you make a mistake, it explains what went wrong and often suggests a fix.</p>
+<h2>What can you build with Rust?</h2>
+<ul>
+<li><strong>Games</strong>, from small 2D games to 3D worlds</li>
+<li><strong>Apps</strong> that run in a terminal or open their own window</li>
+<li><strong>Websites and servers</strong> that other programs talk to</li>
+<li><strong>Tools</strong> that run quickly, such as search and file utilities</li>
+</ul>
+<h2>Is it hard?</h2>
+<p>Rust has a reputation for being strict. The strictness is the point: the compiler checks your work before the program runs, so many bugs never reach anyone. Go slowly, read the error messages, and you will get there.</p>
+<p class="next"><a href="#setup">Next: set up and run your first program</a></p>
+</article>
+
+<article class="page" id="setup">
+<h1>Set up and run code</h1>
+<p class="lede">You need two things: Rust installed, and a place to type code.</p>
+<h2>1. Install Rust</h2>
+<p>Go to <code>rustup.rs</code> and follow the instructions for your computer. This installs <code>rustc</code> (the compiler) and <code>cargo</code> (the tool that creates, builds and runs projects).</p>
+<h2>2. Open a terminal</h2>
+<p>A terminal is a window where you type commands. On Windows, search for “PowerShell”. On Mac, search for “Terminal”. Check that Rust works:</p>
+<pre><code>cargo --version</code></pre>
+<h2>3. Make a project</h2>
+<pre><code>cargo new hello
+cd hello
+cargo run</code></pre>
+<p><code>cargo new</code> makes a folder called <code>hello</code>. <code>cd hello</code> moves into it. <code>cargo run</code> builds and runs the program. You should see <code>Hello, world!</code></p>
+<h2>4. Read your first program</h2>
+<p>Open <code>src/main.rs</code> in any text editor (<a href="https://code.visualstudio.com" rel="noopener">Visual Studio Code</a> with the rust-analyzer extension is a good choice).</p>
+<pre><code><span class="k">fn</span> main() {
+    println!(<span class="s">"Hello, world!"</span>);
+}</code></pre>
+<ul>
+<li><code>fn main()</code> is where every Rust program starts.</li>
+<li>The curly braces <code>{ }</code> hold the steps to run.</li>
+<li><code>println!</code> prints a line of text to the screen.</li>
+<li>The semicolon <code>;</code> ends a step, like a full stop.</li>
+</ul>
+<div class="note">Try changing the text, save the file, and run <code>cargo run</code> again.</div>
+<p class="next"><a href="#basics">Next: storing information</a></p>
+</article>
+
+<article class="page" id="basics">
+<h1>Storing information</h1>
+<p class="lede">Programs remember things in variables. A variable is a labeled box that holds a value.</p>
+<pre><code><span class="k">let</span> age = 30;
+<span class="k">let</span> name = <span class="s">"Sam"</span>;
+println!(<span class="s">"{name} is {age}"</span>);</code></pre>
+<p><code>let</code> creates a variable. The <code>{name}</code> inside the text is replaced with the variable’s value.</p>
+<h2>Boxes are locked by default</h2>
+<p>In Rust you cannot change a variable after you create it, unless you add <code>mut</code> (short for mutable, meaning changeable).</p>
+<pre><code><span class="k">let mut</span> score = 0;
+score = score + 10;   <span class="c">// allowed because of mut</span></code></pre>
+<h2>Types: what kind of thing is it?</h2>
+<table>
+<tr><th>Type</th><th>Holds</th><th>Example</th></tr>
+<tr><td><code>i32</code></td><td>Whole numbers (can be negative)</td><td><code>42</code>, <code>-7</code></td></tr>
+<tr><td><code>u32</code></td><td>Whole numbers, zero or more</td><td><code>0</code>, <code>500</code></td></tr>
+<tr><td><code>f64</code></td><td>Numbers with decimals</td><td><code>3.14</code></td></tr>
+<tr><td><code>bool</code></td><td>True or false</td><td><code>true</code></td></tr>
+<tr><td><code>String</code></td><td>Text you can change</td><td><code>String::from("hi")</code></td></tr>
+<tr><td><code>Vec&lt;i32&gt;</code></td><td>A list of values</td><td><code>vec![1, 2, 3]</code></td></tr>
+</table>
+<p>Rust usually works out the type for you. When it can’t, you write it after a colon: <code>let lives: u32 = 3;</code></p>
+<p class="next"><a href="#logic">Next: decisions and repeating</a></p>
+</article>
+
+<article class="page" id="logic">
+<h1>Decisions and repeating</h1>
+<h2>if: choose what happens</h2>
+<pre><code><span class="k">let</span> health = 20;
+<span class="k">if</span> health &gt; 50 {
+    println!(<span class="s">"Feeling good"</span>);
+} <span class="k">else if</span> health &gt; 0 {
+    println!(<span class="s">"Careful!"</span>);
+} <span class="k">else</span> {
+    println!(<span class="s">"Game over"</span>);
+}</code></pre>
+<p>Comparisons: <code>&gt;</code> greater, <code>&lt;</code> less, <code>==</code> equal, <code>!=</code> not equal. Use <code>&amp;&amp;</code> for “and” and <code>||</code> for “or”.</p>
+<h2>for: repeat a set number of times</h2>
+<pre><code><span class="k">for</span> i <span class="k">in</span> 1..=3 {
+    println!(<span class="s">"Round {i}"</span>);
+}</code></pre>
+<p><code>1..=3</code> means 1, 2 and 3. This prints three lines.</p>
+<h2>Loop over a list</h2>
+<pre><code><span class="k">let</span> fruits = vec![<span class="s">"apple"</span>, <span class="s">"pear"</span>, <span class="s">"plum"</span>];
+<span class="k">for</span> fruit <span class="k">in</span> &amp;fruits {
+    println!(<span class="s">"I like {fruit}"</span>);
+}</code></pre>
+<h2>while: repeat until something changes</h2>
+<pre><code><span class="k">let mut</span> n = 3;
+<span class="k">while</span> n &gt; 0 {
+    println!(<span class="s">"{n}..."</span>);
+    n -= 1;
+}</code></pre>
+<p class="next"><a href="#functions">Next: functions</a></p>
+</article>
+
+<article class="page" id="functions">
+<h1>Functions</h1>
+<p class="lede">A function is a named set of steps you can use again and again.</p>
+<pre><code><span class="k">fn</span> add(a: <span class="k">i32</span>, b: <span class="k">i32</span>) -&gt; <span class="k">i32</span> {
+    a + b
+}
+
+<span class="k">fn</span> main() {
+    <span class="k">let</span> total = add(2, 3);
+    println!(<span class="s">"{total}"</span>);   <span class="c">// 5</span>
+}</code></pre>
+<ul>
+<li><code>a: i32, b: i32</code> are the inputs, with their types.</li>
+<li><code>-&gt; i32</code> says the function gives back a whole number.</li>
+<li>The last line, <code>a + b</code>, has no semicolon. That is how Rust knows it is the value to give back.</li>
+</ul>
+<div class="note">Why use functions? You write the steps once, give them a clear name, and fix mistakes in one place.</div>
+<p class="next"><a href="#ownership">Next: ownership</a></p>
+</article>
+
+<article class="page" id="ownership">
+<h1>Ownership</h1>
+<p class="lede">This is the idea that makes Rust different. Take your time with it.</p>
+<h2>The idea</h2>
+<p>Think of a library book. Only one person holds it at a time. If you give it to a friend, you no longer have it. When the last holder is done, the book goes back to the library.</p>
+<p>In Rust, every value has one <strong>owner</strong>. When the owner is finished, the value is cleaned up automatically. Giving a value to someone else is called a <strong>move</strong>.</p>
+<pre><code><span class="k">let</span> a = String::from(<span class="s">"hello"</span>);
+<span class="k">let</span> b = a;            <span class="c">// the text moves to b</span>
+<span class="c">// println!("{a}");   error: a no longer has it</span>
+println!(<span class="s">"{b}"</span>);</code></pre>
+<h2>Lending with &amp;</h2>
+<p>Moving everywhere would be annoying. Instead you can <strong>borrow</strong> a value with <code>&amp;</code>, like letting a friend read your book without giving it away.</p>
+<pre><code><span class="k">fn</span> count_letters(text: &amp;String) -&gt; <span class="k">usize</span> {
+    text.len()
+}
+
+<span class="k">let</span> word = String::from(<span class="s">"banana"</span>);
+<span class="k">let</span> n = count_letters(&amp;word);   <span class="c">// borrowed</span>
+println!(<span class="s">"{word} has {n} letters"</span>);   <span class="c">// still usable</span></code></pre>
+<p>To borrow and also change a value, use <code>&amp;mut</code>. The rule: either many readers, or one writer, never both at once.</p>
+<div class="note">When the compiler complains about “moved” or “borrowed” values, it is protecting you from bugs that crash programs in other languages. Read the message; it usually tells you how to fix it.</div>
+<p class="next"><a href="#data">Next: your own data types</a></p>
+</article>
+
+<article class="page" id="data">
+<h1>Your own data types</h1>
+<h2>struct: group related facts</h2>
+<pre><code><span class="k">struct</span> Player {
+    name: String,
+    health: <span class="k">i32</span>,
+}
+
+<span class="k">let</span> hero = Player { name: String::from(<span class="s">"Ada"</span>), health: 100 };
+println!(<span class="s">"{} has {} health"</span>, hero.name, hero.health);</code></pre>
+<h2>enum: one of several choices</h2>
+<pre><code><span class="k">enum</span> Direction { Up, Down, Left, Right }
+
+<span class="k">fn</span> describe(d: Direction) -&gt; &amp;<span class="k">'static str</span> {
+    <span class="k">match</span> d {
+        Direction::Up =&gt; <span class="s">"going up"</span>,
+        Direction::Down =&gt; <span class="s">"going down"</span>,
+        Direction::Left =&gt; <span class="s">"going left"</span>,
+        Direction::Right =&gt; <span class="s">"going right"</span>,
+    }
+}</code></pre>
+<p><code>match</code> checks a value against each choice. Rust refuses to compile if you forget one.</p>
+<h2>When things can go wrong</h2>
+<p>Some steps can fail, such as turning text into a number. Rust returns a <code>Result</code>, which is either <code>Ok(value)</code> or <code>Err(problem)</code>. You decide what to do in each case.</p>
+<pre><code><span class="k">match</span> <span class="s">"42"</span>.parse::&lt;<span class="k">i32</span>&gt;() {
+    Ok(n) =&gt; println!(<span class="s">"Got {n}"</span>),
+    Err(_) =&gt; println!(<span class="s">"That is not a number"</span>),
+}</code></pre>
+<p class="next"><a href="#games">Next: making games</a></p>
+</article>
+
+<article class="page" id="games">
+<h1>Making games</h1>
+<p class="lede">Rust is popular for games because it is fast and steady, with no sudden pauses.</p>
+<h2>How a game works</h2>
+<p>Every game repeats one cycle many times a second, called the <strong>game loop</strong>: read input, update the world, draw the frame.</p>
+<h2>Pick a library</h2>
+<table>
+<tr><th>Library</th><th>Good for</th></tr>
+<tr><td><code>macroquad</code></td><td>Your first 2D game. Small and simple.</td></tr>
+<tr><td><code>Bevy</code></td><td>Bigger 2D and 3D games. Uses an “entity component system”, which takes longer to learn.</td></tr>
+<tr><td><code>Fyrox</code></td><td>A full game engine with an editor.</td></tr>
+<tr><td><code>ggez</code></td><td>Simple 2D games with a gentle structure.</td></tr>
+</table>
+<h2>Your first game window</h2>
+<p>In a new project, run <code>cargo add macroquad</code>, then replace <code>src/main.rs</code>. This draws a square you move with the arrow keys:</p>
+<pre><code><span class="k">use</span> macroquad::prelude::*;
+
+<span class="k">#[macroquad::main(</span><span class="s">"My first game"</span><span class="k">)]</span>
+<span class="k">async fn</span> main() {
+    <span class="k">let mut</span> x = 300.0;
+    <span class="k">let mut</span> y = 200.0;
+
+    <span class="k">loop</span> {
+        <span class="c">// 1. read input</span>
+        <span class="k">if</span> is_key_down(KeyCode::Right) { x += 4.0; }
+        <span class="k">if</span> is_key_down(KeyCode::Left)  { x -= 4.0; }
+        <span class="k">if</span> is_key_down(KeyCode::Down)  { y += 4.0; }
+        <span class="k">if</span> is_key_down(KeyCode::Up)    { y -= 4.0; }
+
+        <span class="c">// 2. draw the frame</span>
+        clear_background(BLACK);
+        draw_rectangle(x, y, 40.0, 40.0, GREEN);
+        next_frame().await;
+    }
+}</code></pre>
+<p>Run it with <code>cargo run</code>. The <code>loop</code> is the game loop. The first run takes a while because Cargo downloads and builds the library.</p>
+<h2>Ideas to try next</h2>
+<ul>
+<li>Make the square bounce off the window edges using <code>screen_width()</code>.</li>
+<li>Add a second square that falls from the top, and show a score when you dodge it.</li>
+<li>Play with a <code>struct Player</code> from the data types page to hold position and speed.</li>
+</ul>
+<p class="next"><a href="#game-collisions">Next: hitting things</a>, or skip to <a href="#apps">making apps</a></p>
+</article>
+
+<article class="page" id="apps">
+<h1>Making apps</h1>
+<p class="lede">An app is a program people use to get something done. Rust can build three common kinds.</p>
+<h2>1. Terminal apps</h2>
+<p>The simplest kind. They run in a terminal, ask questions and print answers. Here is a tiny greeter:</p>
+<pre><code><span class="k">use</span> std::io;
+
+<span class="k">fn</span> main() {
+    println!(<span class="s">"What is your name?"</span>);
+    <span class="k">let mut</span> name = String::new();
+    io::stdin().read_line(&amp;<span class="k">mut</span> name).expect(<span class="s">"could not read"</span>);
+    println!(<span class="s">"Nice to meet you, {}!"</span>, name.trim());
+}</code></pre>
+<p>For apps with options like <code>--help</code>, add the <code>clap</code> library with <code>cargo add clap --features derive</code>.</p>
+<h2>2. Desktop apps with windows</h2>
+<table>
+<tr><th>Library</th><th>Style</th></tr>
+<tr><td><code>egui</code> / <code>eframe</code></td><td>Quick to start. You write the interface as code, and it redraws every frame like a game.</td></tr>
+<tr><td><code>Tauri</code></td><td>Build the interface with web technology (HTML, CSS) and use Rust for the logic behind it.</td></tr>
+<tr><td><code>Slint</code>, <code>iced</code></td><td>Other toolkits for native-looking interfaces.</td></tr>
+</table>
+<h2>3. Web servers</h2>
+<p>A server answers requests from browsers or other apps. With the <code>axum</code> and <code>tokio</code> libraries (add them with <code>cargo add axum</code> and <code>cargo add tokio --features full</code>):</p>
+<pre><code><span class="k">use</span> axum::{routing::get, Router};
+
+<span class="k">#[tokio::main]</span>
+<span class="k">async fn</span> main() {
+    <span class="k">let</span> app = Router::new().route(<span class="s">"/"</span>, get(|| <span class="k">async</span> { <span class="s">"Hello from Rust!"</span> }));
+    <span class="k">let</span> listener = tokio::net::TcpListener::bind(<span class="s">"127.0.0.1:3000"</span>).<span class="k">await</span>.unwrap();
+    axum::serve(listener, app).<span class="k">await</span>.unwrap();
+}</code></pre>
+<p>Run it, then open <code>http://127.0.0.1:3000</code> in your browser.</p>
+<div class="note">Library versions change. If code from here stops compiling, check the library’s page on <code>crates.io</code> for its current example.</div>
+<h2>Where to find libraries</h2>
+<p>Rust libraries are called <strong>crates</strong>. Search for them at <code>crates.io</code> and read their documentation at <code>docs.rs</code>.</p>
+<p class="next"><a href="#adv-lifetimes">Next: advanced Rust</a>, or <a href="#cheatsheet">the cheat sheet</a></p>
+</article>
+
+<article class="page" id="cheatsheet">
+<h1>Cheat sheet</h1>
+<h2>Cargo commands</h2>
+<table>
+<tr><th>Command</th><th>What it does</th></tr>
+<tr><td><code>cargo new name</code></td><td>Start a new project</td></tr>
+<tr><td><code>cargo run</code></td><td>Build and run</td></tr>
+<tr><td><code>cargo check</code></td><td>Look for errors without building fully</td></tr>
+<tr><td><code>cargo add crate</code></td><td>Add a library</td></tr>
+<tr><td><code>cargo test</code></td><td>Run tests</td></tr>
+<tr><td><code>cargo fmt</code></td><td>Tidy your code layout</td></tr>
+<tr><td><code>cargo clippy</code></td><td>Get style and mistake suggestions</td></tr>
+</table>
+<h2>Words to know</h2>
+<table>
+<tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>Compiler</td><td>Translates your code into a runnable program</td></tr>
+<tr><td>Variable</td><td>A named box holding a value</td></tr>
+<tr><td>Function</td><td>A reusable set of steps</td></tr>
+<tr><td>Crate</td><td>A Rust library or package</td></tr>
+<tr><td>Move</td><td>Handing a value to a new owner</td></tr>
+<tr><td>Borrow</td><td>Using a value without owning it</td></tr>
+<tr><td>Struct / enum</td><td>A group of facts / a choice between options</td></tr>
+</table>
+<h2>Where to learn more</h2>
+<ul>
+<li><strong>The Rust Book</strong> at <code>doc.rust-lang.org/book</code>, the official free guide</li>
+<li><strong>Rustlings</strong>, small exercises that teach by fixing broken code</li>
+<li><strong>Rust by Example</strong> at <code>doc.rust-lang.org/rust-by-example</code></li>
+</ul>
+</article>
+
+<article class="page" id="game-collisions">
+<h1>Hitting things</h1>
+<p class="lede">Games need to know when two things touch. That is called collision detection.</p>
+<h2>Rectangles that overlap</h2>
+<p>The easiest method is to give every object an invisible rectangle (a box) and ask whether two boxes overlap. Macroquad has a <code>Rect</code> type with an <code>overlaps</code> method.</p>
+<pre><code>let player = Rect::new(100.0, 100.0, 40.0, 40.0);   // x, y, width, height
+let coin = Rect::new(120.0, 110.0, 20.0, 20.0);
+
+if player.overlaps(&amp;coin) {
+    println!("Got the coin!");
+}</code></pre>
+<h2>Moving at the same speed on every computer</h2>
+<p>A fast computer draws more frames per second than a slow one, so "move 4 pixels per frame" would be faster on the fast machine. Fix this with <strong>delta time</strong>: the seconds since the last frame. Multiply speed (pixels per second) by it.</p>
+<pre><code>let dt = get_frame_time();
+let speed = 300.0;                 // pixels per second
+if is_key_down(KeyCode::Right) { player.x += speed * dt; }</code></pre>
+<div class="note">Rule of thumb: anything that moves should use <code>speed * dt</code>.</div>
+<p class="next"><a href="#game-dodger">Next: build a complete game</a></p>
+</article>
+
+<article class="page" id="game-dodger">
+<h1>Build a dodging game</h1>
+<p class="lede">Put it all together: a player, falling enemies, a score, and a restart when you get hit.</p>
+<p>New project, then <code>cargo add macroquad</code>. This uses a <code>struct</code> for enemies and a <code>Vec</code> (list) to hold many of them.</p>
+<pre><code>use macroquad::prelude::*;
+
+struct Enemy {
+    rect: Rect,
+    speed: f32,
+}
+
+#[macroquad::main("Dodger")]
+async fn main() {
+    let mut player = Rect::new(300.0, 500.0, 40.0, 40.0);
+    let mut enemies: Vec&lt;Enemy&gt; = Vec::new();
+    let mut score: usize = 0;
+    let mut timer = 0.0;
+
+    loop {
+        let dt = get_frame_time();
+
+        // input
+        if is_key_down(KeyCode::Right) { player.x += 300.0 * dt; }
+        if is_key_down(KeyCode::Left)  { player.x -= 300.0 * dt; }
+        player.x = player.x.clamp(0.0, screen_width() - player.w);
+        player.y = screen_height() - 60.0;
+
+        // spawn a new enemy every 0.7 seconds
+        timer += dt;
+        if timer &gt; 0.7 {
+            timer = 0.0;
+            enemies.push(Enemy {
+                rect: Rect::new(rand::gen_range(0.0, screen_width() - 30.0), -30.0, 30.0, 30.0),
+                speed: rand::gen_range(150.0, 320.0),
+            });
+        }
+
+        // move enemies and check for a hit
+        for e in enemies.iter_mut() { e.rect.y += e.speed * dt; }
+        if enemies.iter().any(|e| e.rect.overlaps(&amp;player)) {
+            enemies.clear();
+            score = 0;
+        }
+
+        // remove enemies that fell off the bottom, and score them
+        let before = enemies.len();
+        enemies.retain(|e| e.rect.y &lt; screen_height());
+        score += before - enemies.len();
+
+        // draw
+        clear_background(BLACK);
+        draw_rectangle(player.x, player.y, player.w, player.h, GREEN);
+        for e in &amp;enemies { draw_rectangle(e.rect.x, e.rect.y, e.rect.w, e.rect.h, RED); }
+        draw_text(&amp;format!("Score: {score}"), 20.0, 40.0, 36.0, WHITE);
+        next_frame().await;
+    }
+}</code></pre>
+<h2>Make it your own</h2>
+<ul>
+<li>Make enemies faster as the score grows.</li>
+<li>Add lives instead of resetting on the first hit.</li>
+<li>Add a game state <code>enum</code> with <code>Menu</code>, <code>Playing</code> and <code>GameOver</code>, and <code>match</code> on it each frame.</li>
+</ul>
+<p class="next"><a href="#game-sprites">Next: pictures and sound</a></p>
+</article>
+
+<article class="page" id="game-sprites">
+<h1>Pictures and sound</h1>
+<p class="lede">Colored boxes are great for testing. Real games use images, called sprites.</p>
+<h2>Load and draw an image</h2>
+<p>Make a folder named <code>assets</code> next to <code>Cargo.toml</code> and put a <code>ship.png</code> in it. Run the program from the project folder.</p>
+<pre><code>let ship = load_texture("assets/ship.png").await.unwrap();   // load once, before the loop
+
+loop {
+    clear_background(BLACK);
+    draw_texture(&amp;ship, 100.0, 100.0, WHITE);   // x, y, tint color
+    next_frame().await;
+}</code></pre>
+<p>Load images <em>before</em> the game loop. Loading inside the loop reloads the file every frame and makes the game slow.</p>
+<h2>Sound</h2>
+<p>Sound needs a feature switched on: <code>cargo add macroquad --features audio</code>. Then:</p>
+<pre><code>use macroquad::audio::{load_sound, play_sound_once};
+
+let jump = load_sound("assets/jump.wav").await.unwrap();
+if is_key_pressed(KeyCode::Space) { play_sound_once(&amp;jump); }</code></pre>
+<h2>Free art and sound</h2>
+<p>Search for "Kenney assets" (free game art and sounds) and "OpenGameArt". Always read the license before you share a game.</p>
+<p class="next"><a href="#game-bevy">Next: a bigger engine, Bevy</a></p>
+</article>
+
+<article class="page" id="game-bevy">
+<h1>Bevy: a bigger engine</h1>
+<p class="lede">Bevy handles 2D, 3D, sound, input and more. It organizes games in a different way from macroquad.</p>
+<h2>The ECS idea</h2>
+<p>Bevy uses an <strong>entity component system</strong> (ECS):</p>
+<table>
+<tr><th>Part</th><th>What it is</th><th>Example</th></tr>
+<tr><td>Entity</td><td>A thing in the game, just an ID</td><td>The player</td></tr>
+<tr><td>Component</td><td>A piece of data attached to an entity</td><td>Position, Health</td></tr>
+<tr><td>System</td><td>A function that runs on every entity with certain components</td><td>"Move everything that has a Velocity"</td></tr>
+</table>
+<p>Instead of one big loop, you write many small systems and Bevy runs them for you.</p>
+<h2>A spinning square</h2>
+<p>Run <code>cargo add bevy</code> (the first build is long). This spawns a square and spins it:</p>
+<pre><code>use bevy::prelude::*;
+
+#[derive(Component)]
+struct Spinner;
+
+fn main() {
+    App::new()
+        .add_plugins(DefaultPlugins)
+        .add_systems(Startup, setup)
+        .add_systems(Update, spin)
+        .run();
+}
+
+fn setup(mut commands: Commands) {
+    commands.spawn(Camera2d);
+    commands.spawn((
+        Sprite::from_color(Color::srgb(0.2, 0.8, 0.6), Vec2::splat(120.0)),
+        Spinner,
+    ));
+}
+
+fn spin(time: Res&lt;Time&gt;, mut query: Query&lt;&amp;mut Transform, With&lt;Spinner&gt;&gt;) {
+    for mut transform in &amp;mut query {
+        transform.rotate_z(time.delta_secs());
+    }
+}</code></pre>
+<ul>
+<li><code>setup</code> runs once at <code>Startup</code>. <code>spin</code> runs every frame in <code>Update</code>.</li>
+<li><code>Spinner</code> is an empty component used as a label.</li>
+<li>The <code>Query</code> asks for the Transform of every entity that has a <code>Spinner</code>.</li>
+</ul>
+<div class="note">Bevy changes quickly and names move between versions. Use the examples folder in Bevy's own repository and the book at <code>bevy.org/learn</code> for the version you install.</div>
+<p class="next"><a href="#videos">Next: video tutorials</a></p>
+</article>
+
+<article class="page" id="videos">
+<h1>Video tutorials</h1>
+<p class="lede">Good YouTube channels and courses, grouped by what you want to do.</p>
+<div class="note">These links open YouTube searches for each course or creator, so they never break. Pick recent uploads for fast-moving libraries like Bevy, because older videos may use out-of-date code.</div>
+<h2>Learn the language</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=freeCodeCamp+Learn+Rust+Programming+Complete+Course" target="_blank" rel="noopener">freeCodeCamp: Learn Rust Programming, Complete Course</a></td><td>About 14 hours with exercises after each topic. Starts from zero.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Microsoft+Rust+for+Beginners" target="_blank" rel="noopener">Microsoft: Rust for Beginners</a></td><td>A short series with a demo after each concept.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Bek+Brace+Rust+Programming+Full+Course" target="_blank" rel="noopener">Bek Brace: Rust Programming Full Course</a></td><td>Roughly three hours of syntax with examples.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Let%27s+Get+Rusty" target="_blank" rel="noopener">Let's Get Rusty</a></td><td>Channel with approachable walkthroughs of the Rust Book.</td></tr>
+</table>
+<h2>Make games</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=macroquad+rust+game+tutorial" target="_blank" rel="noopener">Macroquad game tutorials</a></td><td>Matches the pages in this guide.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=bevy+rust+game+tutorial" target="_blank" rel="noopener">Bevy game tutorials</a></td><td>Learn ECS by building a small game.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Chris+Biscardi+Bevy" target="_blank" rel="noopener">Chris Biscardi: Bevy</a></td><td>Long-running Bevy videos and streams.</td></tr>
+</table>
+<h2>Make apps and servers</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=axum+rust+web+server+tutorial" target="_blank" rel="noopener">Axum web server tutorials</a></td><td>Build an API and connect a database.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=tauri+rust+desktop+app+tutorial" target="_blank" rel="noopener">Tauri desktop app tutorials</a></td><td>Web interface plus Rust backend.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=egui+eframe+rust+tutorial" target="_blank" rel="noopener">egui and eframe tutorials</a></td><td>Quick native windows.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=rust+clap+command+line+app+tutorial" target="_blank" rel="noopener">Command-line apps with clap</a></td><td>Build tools you run in the terminal.</td></tr>
+</table>
+<h2>Go deeper</h2>
+<table>
+<tr><th>Watch</th><th>Why</th></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=Jon+Gjengset+Crust+of+Rust" target="_blank" rel="noopener">Jon Gjengset: Crust of Rust</a></td><td>Long, detailed sessions on lifetimes, iterators, channels and more. Good with the Advanced pages.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=rust+lifetimes+explained" target="_blank" rel="noopener">Lifetimes explained</a></td><td>Several clear talks on the hardest topic.</td></tr>
+<tr><td><a href="https://www.youtube.com/results?search_query=rust+async+tokio+tutorial" target="_blank" rel="noopener">Async Rust with Tokio</a></td><td>For servers and network programs.</td></tr>
+</table>
+</article>
+
+<article class="page" id="adv-lifetimes">
+<h1>Lifetimes</h1>
+<p class="lede">A lifetime is how long a reference stays valid. Usually Rust works it out. Sometimes you must say it.</p>
+<h2>The problem</h2>
+<p>A reference must never outlive the value it points to. If it could, it would point at nothing (a dangling reference). The compiler checks this with lifetimes.</p>
+<pre><code>fn longest(a: &amp;str, b: &amp;str) -&gt; &amp;str { ... }   // error: whose lifetime is the result?</code></pre>
+<p>The function returns one of two references, and Rust cannot tell which. You tell it with a <strong>lifetime parameter</strong>, written <code>'a</code>:</p>
+<pre><code>fn longest&lt;'a&gt;(a: &amp;'a str, b: &amp;'a str) -&gt; &amp;'a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}</code></pre>
+<p>Read it as: "the result lives no longer than the shorter-lived of <code>a</code> and <code>b</code>". The annotation does not change how long anything lives. It only describes the relationship so the compiler can check it.</p>
+<h2>Structs that hold references</h2>
+<pre><code>struct Excerpt&lt;'a&gt; {
+    text: &amp;'a str,
+}</code></pre>
+<p>An <code>Excerpt</code> cannot outlive the text it borrows from.</p>
+<h2>Elision: when you can skip it</h2>
+<p>Rust fills in lifetimes for common cases. With one input reference, the output gets the same lifetime, so <code>fn first_word(s: &amp;str) -&gt; &amp;str</code> needs no annotation. <code>'static</code> means "lives for the whole program", like text written directly in your code.</p>
+<div class="note">Stuck on a lifetime error? Often the simplest fix is to return an owned <code>String</code> instead of a reference.</div>
+<p class="next"><a href="#adv-traits">Next: traits in depth</a></p>
+</article>
+
+<article class="page" id="adv-traits">
+<h1>Traits and generics in depth</h1>
+<p class="lede">Traits describe shared behavior. They are Rust's main tool for reusing code.</p>
+<pre><code>trait Shape {
+    fn area(&amp;self) -&gt; f64;
+    fn name(&amp;self) -&gt; String { String::from("shape") }   // default method
+}
+
+struct Circle(f64);
+struct Square(f64);
+
+impl Shape for Circle {
+    fn area(&amp;self) -&gt; f64 { 3.14159 * self.0 * self.0 }
+    fn name(&amp;self) -&gt; String { String::from("circle") }
+}
+impl Shape for Square {
+    fn area(&amp;self) -&gt; f64 { self.0 * self.0 }
+}</code></pre>
+<h2>Two ways to accept "anything with this trait"</h2>
+<table>
+<tr><th>Style</th><th>Code</th><th>Trade-off</th></tr>
+<tr><td>Generic (static)</td><td><code>fn show&lt;T: Shape&gt;(s: &amp;T)</code></td><td>Fastest. The compiler makes a copy for each type.</td></tr>
+<tr><td>Trait object (dynamic)</td><td><code>fn show(s: &amp;dyn Shape)</code></td><td>Lets you mix different types in one list. Small runtime cost.</td></tr>
+</table>
+<pre><code>let shapes: Vec&lt;Box&lt;dyn Shape&gt;&gt; = vec![Box::new(Circle(1.0)), Box::new(Square(2.0))];
+for s in &amp;shapes { println!("{} {}", s.name(), s.area()); }</code></pre>
+<h2>More tools</h2>
+<ul>
+<li><code>impl Shape</code> as a return type: "some type that is a Shape", chosen by the function.</li>
+<li><code>where</code> clauses: <code>fn f&lt;T&gt;(x: T) where T: Clone + std::fmt::Debug</code> keeps long bounds readable.</li>
+<li><code>#[derive(Debug, Clone, PartialEq)]</code> writes common traits for you.</li>
+<li>The <code>From</code> and <code>Into</code> traits convert between types. <code>Default</code> gives a starting value.</li>
+</ul>
+<p class="next"><a href="#adv-iterators">Next: closures and iterators</a></p>
+</article>
+
+<article class="page" id="adv-iterators">
+<h1>Closures and iterators</h1>
+<h2>Closures</h2>
+<p>A closure is a small function with no name that can use variables from where it was written.</p>
+<pre><code>let bonus = 10;
+let add_bonus = |x: i32| x + bonus;     // uses 'bonus' from outside
+println!("{}", add_bonus(5));          // 15</code></pre>
+<h2>Iterators</h2>
+<p>An iterator produces values one at a time. You chain steps to describe what you want, and nothing runs until you ask for the result.</p>
+<pre><code>let nums = vec![1, 2, 3, 4, 5, 6];
+
+let squares_of_evens: Vec&lt;i32&gt; = nums
+    .iter()
+    .filter(|n| *n % 2 == 0)   // keep evens
+    .map(|n| n * n)            // square them
+    .collect();                // run it, gather into a Vec
+
+let total: i32 = nums.iter().sum();
+let biggest = nums.iter().max();           // Option&lt;&amp;i32&gt;
+let any_big = nums.iter().any(|&amp;n| n &gt; 5);</code></pre>
+<table>
+<tr><th>Method</th><th>Does</th></tr>
+<tr><td><code>map</code></td><td>Changes each item</td></tr>
+<tr><td><code>filter</code></td><td>Keeps items that pass a test</td></tr>
+<tr><td><code>enumerate</code></td><td>Adds an index to each item</td></tr>
+<tr><td><code>zip</code></td><td>Pairs two iterators</td></tr>
+<tr><td><code>fold</code></td><td>Combines everything into one value</td></tr>
+<tr><td><code>collect</code></td><td>Builds a Vec, HashMap or String from the results</td></tr>
+</table>
+<p>Iterator chains compile down to code as fast as a hand-written loop.</p>
+<p class="next"><a href="#adv-pointers">Next: smart pointers</a></p>
+</article>
+
+<article class="page" id="adv-pointers">
+<h1>Smart pointers</h1>
+<p class="lede">Normal ownership means one owner. Sometimes you need something else.</p>
+<table>
+<tr><th>Type</th><th>Use it when</th></tr>
+<tr><td><code>Box&lt;T&gt;</code></td><td>You want a value on the heap, or a type that contains itself</td></tr>
+<tr><td><code>Rc&lt;T&gt;</code></td><td>Several owners share one value (single thread)</td></tr>
+<tr><td><code>RefCell&lt;T&gt;</code></td><td>You must change a value that is shared, with borrow rules checked while running</td></tr>
+<tr><td><code>Arc&lt;T&gt;</code></td><td>Like <code>Rc</code>, but safe across threads</td></tr>
+</table>
+<h2>Box: a type that contains itself</h2>
+<pre><code>enum List {
+    Item(i32, Box&lt;List&gt;),
+    End,
+}
+let list = List::Item(1, Box::new(List::Item(2, Box::new(List::End))));</code></pre>
+<p>Without the <code>Box</code>, the compiler could not work out the size of <code>List</code>.</p>
+<h2>Shared and changeable</h2>
+<pre><code>use std::{cell::RefCell, rc::Rc};
+
+let shared = Rc::new(RefCell::new(vec![1]));
+let other = Rc::clone(&amp;shared);    // a second owner, not a copy of the data
+
+other.borrow_mut().push(2);
+println!("{:?}", shared.borrow());  // [1, 2]</code></pre>
+<p><code>RefCell</code> moves the "one writer or many readers" check from compile time to run time. Break the rule and the program panics, so use it sparingly.</p>
+<p class="next"><a href="#adv-concurrency">Next: threads and async</a></p>
+</article>
+
+<article class="page" id="adv-concurrency">
+<h1>Threads and async</h1>
+<p class="lede">Doing several things at once, without data races.</p>
+<h2>Threads</h2>
+<p>Share a counter across threads with <code>Arc</code> (shared ownership) and <code>Mutex</code> (one thread at a time).</p>
+<pre><code>use std::{sync::{Arc, Mutex}, thread};
+
+let counter = Arc::new(Mutex::new(0));
+let mut handles = vec![];
+
+for _ in 0..4 {
+    let c = Arc::clone(&amp;counter);
+    handles.push(thread::spawn(move || {
+        *c.lock().unwrap() += 1;
+    }));
+}
+for h in handles { h.join().unwrap(); }
+println!("{}", *counter.lock().unwrap());   // 4</code></pre>
+<p><code>move</code> hands the closure its own copy of <code>c</code>. If you forget the <code>Arc</code> or <code>Mutex</code>, the compiler refuses to build. That is how Rust prevents data races.</p>
+<h2>Channels</h2>
+<p>Threads can also send messages instead of sharing memory.</p>
+<pre><code>use std::sync::mpsc;
+
+let (tx, rx) = mpsc::channel();
+thread::spawn(move || { tx.send("hello from a thread").unwrap(); });
+println!("{}", rx.recv().unwrap());</code></pre>
+<h2>Async</h2>
+<p>Threads are great for heavy calculation. For programs that mostly wait (networks, files), <code>async</code> lets one thread juggle thousands of tasks. Rust's standard library defines <code>async fn</code> and <code>.await</code>, but you add a runtime such as <code>tokio</code> to run them, as in the axum example.</p>
+<pre><code>#[tokio::main]
+async fn main() {
+    let (a, b) = tokio::join!(fetch("one"), fetch("two"));   // both run at once
+}</code></pre>
+<p class="next"><a href="#adv-tools">Next: errors, tests and tools</a></p>
+</article>
+
+<article class="page" id="adv-tools">
+<h1>Errors, tests and tools</h1>
+<h2>Your own error type</h2>
+<pre><code>use std::{fmt, num::ParseIntError};
+
+#[derive(Debug)]
+enum ConfigError {
+    Missing(String),
+    BadNumber(ParseIntError),
+}
+
+impl fmt::Display for ConfigError {
+    fn fmt(&amp;self, f: &amp;mut fmt::Formatter) -&gt; fmt::Result {
+        match self {
+            ConfigError::Missing(name) =&gt; write!(f, "missing {name}"),
+            ConfigError::BadNumber(e) =&gt; write!(f, "bad number: {e}"),
+        }
+    }
+}
+impl std::error::Error for ConfigError {}
+
+impl From&lt;ParseIntError&gt; for ConfigError {
+    fn from(e: ParseIntError) -&gt; Self { ConfigError::BadNumber(e) }
+}
+
+fn port(text: &amp;str) -&gt; Result&lt;u16, ConfigError&gt; {
+    if text.is_empty() { return Err(ConfigError::Missing("port".into())); }
+    Ok(text.parse::&lt;u16&gt;()?)    // ? converts the error using From
+}</code></pre>
+<p>The <code>thiserror</code> crate writes the <code>Display</code> and <code>From</code> code for libraries, and <code>anyhow</code> gives a simple catch-all error for applications.</p>
+<h2>Tests</h2>
+<pre><code>#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_a_port() {
+        assert_eq!(port("8080").unwrap(), 8080);
+    }
+}</code></pre>
+<p>Run them with <code>cargo test</code>.</p>
+<h2>Modules and crates</h2>
+<p>Split code with <code>mod name;</code> (a file <code>name.rs</code>), make items visible with <code>pub</code>, and bring them in with <code>use</code>. Large projects group several crates in a <em>workspace</em>.</p>
+<h2>Two sharp tools</h2>
+<ul>
+<li><strong>unsafe</strong>: a block where you promise the compiler you are upholding rules it cannot check, for things like talking to C code. Keep these blocks tiny.</li>
+<li><strong>macros</strong>: code that writes code. <code>println!</code> and <code>vec!</code> are macros. You can write your own with <code>macro_rules!</code>.</li>
+</ul>
+<h2>Keep going</h2>
+<p>Read <em>The Rustonomicon</em> for unsafe Rust, <em>The Async Book</em> for async, and the standard library docs at <code>doc.rust-lang.org/std</code>.</p>
+</article>
+
+</main>
+</div>
+<script>
+(function(){
+  var pages=[].slice.call(document.querySelectorAll('.page')),links=document.querySelectorAll('nav a');
+  function show(){
+    var id=(location.hash||'#welcome').slice(1);
+    if(!document.getElementById(id)||!document.getElementById(id).classList.contains('page'))id='welcome';
+    pages.forEach(function(p){p.classList.toggle('on',p.id===id)});
+    links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+id)});
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',show);show();
+  document.querySelectorAll('pre').forEach(function(p){
+    var b=document.createElement('button');b.type='button';b.textContent='Copy';
+    b.onclick=function(){try{navigator.clipboard.writeText(p.querySelector('code').innerText).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1200)})}catch(e){}};
+    p.appendChild(b);
+  });
+  document.getElementById('theme').onclick=function(){
+    var r=document.documentElement,d=matchMedia('(prefers-color-scheme: dark)').matches;
+    var cur=r.getAttribute('data-theme')||(d?'dark':'light');
+    r.setAttribute('data-theme',cur==='dark'?'light':'dark');
+  };
+})();
+</script>
+</body>
+</html>

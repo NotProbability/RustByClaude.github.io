@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11131a">
+    <title>Gather — conversations that feel like home</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main id="auth-view" class="auth-shell">
+      <section class="auth-card">
+        <div class="brand-mark">g<span>.</span></div>
+        <p class="eyebrow">YOUR PEOPLE, YOUR PLACE</p>
+        <h1>Good conversations<br>start here.</h1>
+        <p class="auth-subtitle">A little corner of the internet for your communities.</p>
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" data-mode="login" role="tab">Sign in</button>
+          <button class="auth-tab" data-mode="register" role="tab">Create account</button>
+        </div>
+        <form id="auth-form">
+          <label for="username">Username</label>
+          <input id="username" name="username" autocomplete="username" minlength="3" maxlength="24" required placeholder="e.g. riverstone">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" minlength="10" required placeholder="At least 10 characters">
+          <p id="auth-error" class="form-error" aria-live="polite"></p>
+          <button id="auth-submit" class="primary-button wide" type="submit">Welcome back <span>→</span></button>
+        </form>
+        <p class="auth-footnote">Open source · Self-hostable · Just text, for now</p>
+      </section>
+      <aside class="auth-art">
+        <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+        <div class="float-card float-card-one"><span class="tiny-avatar coral">M</span><div><b>milo</b><small>anyone up for a tiny adventure?</small></div><i>10:42</i></div>
+        <div class="float-card float-card-two"><span class="tiny-avatar mint">J</span><div><b>jules</b><small>always 🌱</small></div><i>10:43</i></div>
+        <div class="art-quote"><span>✳</span><p>Better together,<br>one message at a time.</p></div>
+        <div class="art-glow"></div>
+      </aside>
+    </main>
+
+    <main id="app-view" class="app-shell hidden">
+      <aside class="server-rail">
+        <button class="rail-logo" data-action="home" aria-label="Home">g<span>.</span></button>
+        <div class="rail-divider"></div>
+        <div id="server-icons" class="server-icons"></div>
+        <button class="rail-add" data-action="create-server" title="Create a server">+</button>
+        <button class="rail-discover" data-action="discover" title="Explore servers">⌕</button>
+        <div class="rail-spacer"></div>
+        <button class="rail-avatar" id="self-avatar" data-action="account-menu" aria-label="Account"></button>
+      </aside>
+      <aside class="side-panel">
+        <header class="panel-header">
+          <div class="panel-heading"><span class="eyebrow" id="workspace-kicker">YOUR SPACE</span><h2 id="workspace-title">Messages</h2></div>
+          <button class="icon-button" data-action="discover" aria-label="Explore servers" title="Explore servers">⌕</button>
+        </header>
+        <div class="panel-scroll">
+          <section id="home-panel">
+            <button class="nav-row active" data-action="open-home"><span class="nav-icon">⌂</span> Home</button>
+            <button class="nav-row" data-action="open-dms"><span class="nav-icon">✉</span> Direct messages</button>
+            <div class="section-heading"><span>YOUR CONVERSATIONS</span><button data-action="new-dm" title="Start a conversation">+</button></div>
+            <div id="dm-list" class="list-stack"></div>
+            <div class="home-welcome"><div class="welcome-icon">☀</div><b>Make room for good things.</b><p>Start a conversation or find your people.</p></div>
+          </section>
+          <section id="server-panel" class="hidden">
+            <div class="section-heading"><span>CHANNELS</span><button data-action="create-channel" title="Create channel">+</button></div>
+            <div id="channel-list" class="list-stack"></div>
+            <div class="section-heading member-heading"><span>IN THIS SERVER</span><span id="member-count" class="count-pill">0</span></div>
+            <div id="member-list" class="list-stack"></div>
+          </section>
+        </div>
+        <footer class="user-bar">
+          <div class="user-identity"><span class="user-avatar" id="user-avatar"></span><span><b id="current-username"></b><small>Online</small></span></div>
+          <button class="icon-button logout-button" data-action="logout" title="Sign out">↗</button>
+        </footer>
+      </aside>
+      <section class="chat-panel">
+        <header class="chat-header">
+          <button class="mobile-back" data-action="open-home" aria-label="Back">‹</button>
+          <span class="chat-symbol" id="chat-symbol">✳</span>
+          <div class="chat-title"><h2 id="chat-title">Welcome home</h2><p id="chat-subtitle">A good place to begin.</p></div>
+          <div class="chat-header-actions"><button class="icon-button" data-action="discover" title="Explore">⌕</button><button class="icon-button" data-action="new-dm" title="Start a conversation">✉</button></div>
+        </header>
+        <div id="welcome-state" class="welcome-state">
+          <div class="welcome-art"><span>✳</span><i>✦</i><b>g.</b></div>
+          <p class="eyebrow">A PLACE TO BELONG</p>
+          <h1>Start with a hello.</h1>
+          <p>Find a community, gather your friends, or send someone a little note.</p>
+          <div class="welcome-actions"><button class="primary-button" data-action="discover">Explore servers <span>→</span></button><button class="secondary-button" data-action="new-dm">Send a message</button></div>
+        </div>
+        <div id="message-list" class="message-list hidden"></div>
+        <form id="message-form" class="message-composer hidden">
+          <button type="button" class="composer-plus" data-action="create-channel" aria-label="Add">+</button>
+          <input id="message-input" autocomplete="off" maxlength="2000" placeholder="Write something nice...">
+          <button type="submit" class="send-button" aria-label="Send message">↑</button>
+        </form>
+      </section>
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="modal-root"></div>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
